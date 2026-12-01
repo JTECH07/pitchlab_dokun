@@ -6,10 +6,19 @@ README.md
 .env.example
 .env
 phpunit*
+.phpunit.result.cache
 *.log
 npm-debug.log
 yarn-error.log
-# vendor et node_modules sont installés dans le Dockerfile
+parsed_docx.txt
+read_docx.py
+*.docx
+docs
+# Dépendances installées dans l'image
 vendor
 node_modules
-# NE PAS exclure : storage (recréé par mkdir), public/build (compilé dans le Dockerfile), resources/
+# Artefacts générés localement (reconstruits dans l'image / au démarrage)
+public/build
+public/storage
+public/hot
+# NE PAS exclure : storage (images utilisées par l'app), resources/, public/
