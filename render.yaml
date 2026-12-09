@@ -1,13 +1,13 @@
 databases:
-  - name: pitchlab-db
-    databaseName: pitchlab_db
-    user: pitchlab_user
+  - name: dokun-db
+    databaseName: dokun_db
+    user: dokun_user
     plan: free
     region: oregon
 
 services:
   - type: web
-    name: pitchlab-dokun
+    name: dokun
     # Render does not provide a native PHP runtime: Laravel MUST run from Docker.
     runtime: docker
     dockerfilePath: ./Dockerfile
@@ -20,7 +20,7 @@ services:
       - key: APP_DEBUG
         value: "false"
       - key: APP_URL
-        value: https://pitchlab-dokun.onrender.com
+        value: https://dokun.onrender.com
       # Generate a stable key with: php artisan key:generate --show
       # Render asks for this value once, then keeps it secret.
       - key: APP_KEY
@@ -30,23 +30,23 @@ services:
       # Wired automatically from the PostgreSQL instance declared above.
       - key: DB_HOST
         fromDatabase:
-          name: pitchlab-db
+          name: dokun-db
           property: host
       - key: DB_PORT
         fromDatabase:
-          name: pitchlab-db
+          name: dokun-db
           property: port
       - key: DB_DATABASE
         fromDatabase:
-          name: pitchlab-db
+          name: dokun-db
           property: database
       - key: DB_USERNAME
         fromDatabase:
-          name: pitchlab-db
+          name: dokun-db
           property: user
       - key: DB_PASSWORD
         fromDatabase:
-          name: pitchlab-db
+          name: dokun-db
           property: password
       - key: LOG_CHANNEL
         value: stderr
