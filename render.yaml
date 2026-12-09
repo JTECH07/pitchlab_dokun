@@ -1,3 +1,10 @@
+databases:
+  - name: pitchlab-db
+    databaseName: pitchlab_db
+    user: pitchlab_user
+    plan: free
+    region: oregon
+
 services:
   - type: web
     name: pitchlab-dokun
@@ -5,6 +12,8 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     healthCheckPath: /up
+    region: oregon
+    plan: free
     envVars:
       - key: APP_ENV
         value: production
@@ -12,8 +21,33 @@ services:
         value: "false"
       - key: APP_URL
         value: https://pitchlab-dokun.onrender.com
+      # Generate a stable key with: php artisan key:generate --show
+      # Render asks for this value once, then keeps it secret.
+      - key: APP_KEY
+        sync: false
       - key: DB_CONNECTION
         value: pgsql
+      # Wired automatically from the PostgreSQL instance declared above.
+      - key: DB_HOST
+        fromDatabase:
+          name: pitchlab-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: pitchlab-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: pitchlab-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: pitchlab-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: pitchlab-db
+          property: password
       - key: LOG_CHANNEL
         value: stderr
       - key: LOG_LEVEL
@@ -30,7 +64,6 @@ services:
         value: database
       - key: FILESYSTEM_DISK
         value: local
-      # Sensitive variables to set in the Render dashboard:
-      # APP_KEY, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD,
+      # Optional secrets to add later in the Render dashboard:
       # FEDAPAY_PUBLIC_KEY, FEDAPAY_SECRET_KEY, FEDAPAY_ENV,
       # GEMINI_API_KEY, MAIL_*, APP_NAME
