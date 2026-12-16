@@ -17,4 +17,9 @@ class Experience extends Model
 
     public function artisan() { return $this->belongsTo(Artisan::class); }
     public function reservations() { return $this->hasMany(ReservationRequest::class); }
+
+    public function getImageUrlAttribute(): string
+    {
+        return media_url($this->image_path);
+    }
 }

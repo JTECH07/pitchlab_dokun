@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Moment;
 use App\Models\ReservationRequest;
 use App\Services\LoyaltyService;
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class MomentController extends Controller
 {
@@ -67,10 +67,7 @@ class MomentController extends Controller
         $videoPath = null;
         if ($request->hasFile('video')) {
             try {
-                $file = $request->file('video');
-                $name = 'moment_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                $videoPath = 'moments/' . $name;
-                Storage::disk('public')->put($videoPath, file_get_contents($file));
+                $videoPath = MediaStorage::store($request->file('video'), 'moments');
             } catch (\Throwable $e) {
                 $videoPath = null;
             }
@@ -79,10 +76,7 @@ class MomentController extends Controller
         $coverPath = null;
         if ($request->hasFile('cover')) {
             try {
-                $file = $request->file('cover');
-                $name = 'cover_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                $coverPath = 'moments/' . $name;
-                Storage::disk('public')->put($coverPath, file_get_contents($file));
+                $coverPath = MediaStorage::store($request->file('cover'), 'moments');
             } catch (\Throwable $e) {
                 $coverPath = null;
             }

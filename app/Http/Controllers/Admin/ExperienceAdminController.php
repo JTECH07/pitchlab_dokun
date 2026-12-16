@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Artisan;
 use App\Models\Experience;
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class ExperienceAdminController extends Controller
 {
@@ -41,7 +41,7 @@ class ExperienceAdminController extends Controller
         unset($validated['image']);
 
         if ($request->hasFile('image')) {
-            $validated['image_path'] = $request->file('image')->store('experiences', 'public');
+            $validated['image_path'] = MediaStorage::store($request->file('image'), 'experiences');
         }
 
         Experience::create($validated);
@@ -75,9 +75,9 @@ class ExperienceAdminController extends Controller
 
         if ($request->hasFile('image')) {
             if ($experience->image_path) {
-                Storage::disk('public')->delete($experience->image_path);
+                MediaStorage::delete($experience->image_path);
             }
-            $validated['image_path'] = $request->file('image')->store('experiences', 'public');
+            $validated['image_path'] = MediaStorage::store($request->file('image'), 'experiences');
         }
 
         $experience->update($validated);
@@ -88,7 +88,7 @@ class ExperienceAdminController extends Controller
     public function destroy(Experience $experience)
     {
         if ($experience->image_path) {
-            Storage::disk('public')->delete($experience->image_path);
+            MediaStorage::delete($experience->image_path);
         }
         $experience->delete();
         return back()->with('success', 'Expérience supprimée.');

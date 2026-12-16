@@ -48,14 +48,14 @@ class Artisan extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function getImageUrlAttribute()
+    public function getImageUrlAttribute(): string
     {
         if ($this->photo_path) {
-            return asset('storage/' . $this->photo_path);
+            return media_url($this->photo_path);
         }
         $firstMedia = $this->media()->where('type', 'image')->first();
-        if ($firstMedia && $firstMedia->path) {
-            return asset($firstMedia->path);
+        if ($firstMedia) {
+            return $firstMedia->url;
         }
         return asset('images/dokun_logo_final.jpeg');
     }

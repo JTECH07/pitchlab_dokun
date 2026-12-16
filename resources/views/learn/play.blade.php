@@ -129,7 +129,7 @@ $wordsJson = $words->map(fn($w) => [
  'fon' => $w->local_word,
  'fr' => $w->french_translation,
  'en' => $w->english_translation,
- 'audio' => $w->audio_path ? asset('storage/' . $w->audio_path) : null,
+ 'audio' => $w->audio_path ? media_url($w->audio_path) : null,
 ])->values();
 @endphp
 const WORDS = @json($wordsJson);

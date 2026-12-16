@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use App\Models\Artisan;
+use App\Support\MediaStorage;
 
 class PitchlabFeaturesController extends Controller
 {
@@ -283,7 +284,7 @@ JSON UNIQUE: {'local': '...', 'translated': '...'}";
             'language' => 'nullable|string|max:20',
         ]);
 
-        $path  = $request->file('audio')->store('archives/voice', 'public');
+        $path  = MediaStorage::store($request->file('audio'), 'archives/voice');
         $title = $request->input('title', 'Archive vocale');
         $lang  = $request->input('language', 'fon');
 
@@ -310,7 +311,7 @@ JSON UNIQUE: {'local': '...', 'translated': '...'}";
         return response()->json([
             'status'        => 'success',
             'archive_id'    => $insertedId,
-            'audio_url'     => asset('storage/' . $path),
+            'audio_url'     => media_url($path),
             'transcription' => $transcription,
             'translation'   => $translation,
             'title'         => $title,
@@ -331,7 +332,7 @@ JSON UNIQUE: {'local': '...', 'translated': '...'}";
         $archives = $query->orderByDesc('created_at')
             ->get()
             ->map(function ($a) {
-                $a->audio_url = asset('storage/' . $a->audio_path);
+                $a->audio_url = media_url($a->audio_path);
                 return $a;
             });
 
@@ -362,7 +363,7 @@ JSON UNIQUE: {'local': '...', 'translated': '...'}";
         DB::table('dokun_audio_archives')->where('id', $archiveId)->update($updates);
 
         $updated = DB::table('dokun_audio_archives')->where('id', $archiveId)->first();
-        $updated->audio_url = asset('storage/' . $updated->audio_path);
+        $updated->audio_url = media_url($updated->audio_path);
 
         return response()->json(['status' => 'success', 'archive' => $updated]);
     }
@@ -378,10 +379,7 @@ JSON UNIQUE: {'local': '...', 'translated': '...'}";
         $artisan = Artisan::where('id', $archive->artisan_id)->first();
         abort_unless($artisan && ($artisan->user_id === $user->id || $user->role === 'admin'), 403, 'Accès refusé.');
 
-        $diskPath = storage_path('app/public/' . $archive->audio_path);
-        if ($archive->audio_path && file_exists($diskPath)) {
-            @unlink($diskPath);
-        }
+        MediaStorage::delete($archive->audio_path);
 
         DB::table('dokun_audio_archives')->where('id', $archiveId)->delete();
 

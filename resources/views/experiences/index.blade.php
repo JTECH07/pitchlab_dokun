@@ -186,7 +186,7 @@
  </div>
  <div class="h-36 overflow-hidden">
  <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
- src="{{ asset($rec->image_path ?: 'images/hero/hero_dokun.png') }}"
+ src="{{ $rec->image_url }}"
  alt="{{ $rec->title }}">
  </div>
  <div class="p-4">
@@ -265,7 +265,7 @@
  <article class="bg-white rounded-2xl overflow-hidden border border-black/5 shadow-sm hover:shadow-xl transition-all duration-300 group card-anim" style="animation-delay: {{ ($loop->index % 6) * 0.07 }}s">
  <div class="relative h-52 overflow-hidden">
  <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
- src="{{ asset($exp->image_path ?: 'images/hero/hero_dokun.png') }}"
+ src="{{ $exp->image_url }}"
  alt="{{ $exp->title }}">
  <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
  {{-- Savoir-faire badge --}}

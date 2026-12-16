@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Artisan;
 use App\Models\Media;
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 
 class MediaController extends Controller
 {
@@ -20,11 +20,7 @@ class MediaController extends Controller
         ]);
 
         $file = $request->file('file');
-        $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-        $dest = public_path('media');
-        File::makeDirectory($dest, 0755, true, true);
-        $file->move($dest, $filename);
-        $path = 'media/' . $filename;
+        $path = MediaStorage::store($file, 'media');
 
         $media = Media::create([
             'artisan_id' => $artisan->id,
@@ -46,9 +42,7 @@ class MediaController extends Controller
         $artisan = Artisan::where('user_id', $request->user()->id)->first();
         abort_unless($artisan && $media->artisan_id === $artisan->id, 403);
 
-        if ($media->path && file_exists(public_path($media->path))) {
-            @unlink(public_path($media->path));
-        }
+        MediaStorage::delete($media->path);
 
         $media->delete();
 

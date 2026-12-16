@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Artisan;
 use App\Models\ReservationRequest;
 use App\Models\SavoirFaire;
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
 
 class ArtisanSpaceController extends Controller
@@ -179,9 +180,7 @@ class ArtisanSpaceController extends Controller
         ]);
 
         $file = $request->file('photo');
-        $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-        $file->storeAs('photos', $filename, 'public');
-        $path = 'photos/' . $filename;
+        $path = MediaStorage::store($file, 'photos');
 
         $artisan->pending_photo_path = $path;
 
@@ -198,7 +197,7 @@ class ArtisanSpaceController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'url' => asset('storage/' . $path),
+            'url' => media_url($path),
             'photo_path' => $artisan->photo_path,
             'pending_photo_path' => $artisan->pending_photo_path,
         ]);

@@ -320,7 +320,7 @@
  <div class="flex items-start gap-3">
  <div class="w-11 h-11 rounded-xl bg-dokun-green flex items-center justify-center flex-shrink-0 overflow-hidden border border-white shadow-sm">
  @if($artisan->photo_path)
- <img src="{{ asset('storage/'.$artisan->photo_path) }}" alt="" class="w-full h-full object-cover">
+ <img src="{{ $artisan->image_url }}" alt="" class="w-full h-full object-cover">
  @else
  <span class="text-dokun-gold font-serif text-base font-bold">Ɖ</span>
  @endif
@@ -456,7 +456,7 @@
  .join('');
 
  const artisanUrl = '/artisans/' + a.id;
- const photoSrc = a.photo_path ? '/storage/' + a.photo_path : img;
+ const photoSrc = a.image_url || img;
 
  return `
  <div style="font-family: 'Manrope', sans-serif;">

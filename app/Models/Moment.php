@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Support\Facades\Storage;
 
 class Moment extends Model
 {
@@ -51,19 +50,13 @@ class Moment extends Model
         return $query->where('status', 'published');
     }
 
-    public function getVideoUrlAttribute()
+    public function getVideoUrlAttribute(): ?string
     {
-        if ($this->video_path) {
-            return Storage::disk('public')->url($this->video_path);
-        }
-        return null;
+        return $this->video_path ? media_url($this->video_path) : null;
     }
 
-    public function getCoverUrlAttribute()
+    public function getCoverUrlAttribute(): string
     {
-        if ($this->cover_path && Storage::disk('public')->exists($this->cover_path)) {
-            return Storage::disk('public')->url($this->cover_path);
-        }
-        return asset('images/hero/hero_dokun.png');
+        return media_url($this->cover_path);
     }
 }

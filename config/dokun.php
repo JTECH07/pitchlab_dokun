@@ -24,4 +24,18 @@ return [
 
     // Frais de service minimum sur une réservation (XOF).
     'min_service_fee' => (int) env('DOKUN_MIN_SERVICE_FEE', 500),
+
+    // Disque de stockage des médias téléversés : "public" (local) ou "s3"
+    // (Amazon S3, Cloudflare R2, Backblaze B2, ...).
+    'media_disk' => env('MEDIA_DISK', 'public'),
+
+    // Comptes de démonstration / administration.
+    'seed_demo_data' => (bool) env('SEED_DEMO_DATA', true),
+    'demo_password' => env('DEMO_PASSWORD'),
+    'admin_email' => env('ADMIN_EMAIL'),
+    'admin_password' => env('ADMIN_PASSWORD'),
+    'admin_name' => env('ADMIN_NAME', 'Admin ƉƆKUN'),
+
+    // Adresse de contact affichée sur le site.
+    'contact_email' => env('CONTACT_EMAIL', 'contact@dokun.bj'),
 ];

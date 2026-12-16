@@ -15,14 +15,8 @@ class Media extends Model
         return $this->belongsTo(Artisan::class);
     }
 
-    public function getUrlAttribute()
+    public function getUrlAttribute(): string
     {
-        if ($this->path && file_exists(public_path($this->path))) {
-            return asset($this->path);
-        }
-        if ($this->path && str_starts_with($this->path, 'http')) {
-            return $this->path;
-        }
-        return asset('images/hero/hero_dokun.png');
+        return media_url($this->path);
     }
 }

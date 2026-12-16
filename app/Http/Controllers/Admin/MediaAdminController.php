@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Artisan;
 use App\Models\Media;
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -92,10 +93,7 @@ class MediaAdminController extends Controller
 
     public function destroyMedia(Request $request, Media $media)
     {
-        $diskPath = public_path($media->path);
-        if ($media->path && file_exists($diskPath)) {
-            @unlink($diskPath);
-        }
+        MediaStorage::delete($media->path);
         $media->delete();
 
         return back()->with('success', 'Média supprimé avec succès.');

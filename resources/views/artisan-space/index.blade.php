@@ -339,7 +339,7 @@
  <div class="max-w-sm mx-auto mb-8">
  <div class="relative group mx-auto w-40 h-40 rounded-full overflow-hidden bg-dokun-charcoal/5 border-4 border-white shadow-lg">
  @if($artisan && $artisan->photo_path)
- <img src="{{ asset('storage/' . $artisan->photo_path) }}" alt="" class="w-full h-full object-cover" id="profile-photo-preview">
+ <img src="{{ $artisan->image_url }}" alt="" class="w-full h-full object-cover" id="profile-photo-preview">
  @else
  <div class="w-full h-full flex items-center justify-center text-5xl text-dokun-charcoal/20" id="profile-photo-preview-placeholder"></div>
  <img src="" alt="" class="w-full h-full object-cover hidden" id="profile-photo-preview">

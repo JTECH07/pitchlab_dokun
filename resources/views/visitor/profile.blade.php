@@ -121,7 +121,7 @@
  <div class="bg-white rounded-2xl border border-black/5 p-6 mb-3 flex flex-col md:flex-row md:items-center gap-5">
  <div class="w-14 h-14 rounded-xl bg-dokun-green flex items-center justify-center flex-shrink-0 overflow-hidden">
  @if($r->artisan?->photo_path)
- <img src="{{ asset('storage/'.$r->artisan->photo_path) }}" class="w-full h-full object-cover" alt="">
+ <img src="{{ $r->artisan->image_url }}" class="w-full h-full object-cover" alt="">
  @else
  <span class="text-dokun-gold font-serif text-xl">Ɖ</span>
  @endif
@@ -196,7 +196,7 @@
  <a href="{{ route('artisans.show', $a->id) }}" class="fav-card bg-white rounded-2xl border border-black/5 p-5 mb-3 flex items-center gap-5 block hover:shadow-lg">
  <div class="w-16 h-16 rounded-xl overflow-hidden bg-dokun-green flex items-center justify-center flex-shrink-0">
  @if($a->photo_path)
- <img src="{{ asset('storage/'.$a->photo_path) }}" class="w-full h-full object-cover" alt="">
+ <img src="{{ $a->image_url }}" class="w-full h-full object-cover" alt="">
  @else
  <img src="{{ $a->image_url }}" class="w-full h-full object-cover" alt="">
  @endif

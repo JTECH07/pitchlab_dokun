@@ -156,7 +156,7 @@
  <div class="mb-4 p-3 bg-white rounded-xl border border-slate-200">
  <label class="text-[10px] font-bold text-slate-500 uppercase mb-2 block">Écouter l'archive</label>
  <audio controls class="w-full h-10" style="filter: sepia(20%) saturate(70%) hue-rotate(110deg);">
- <source src="{{ asset('storage/' . $archive->audio_path) }}" type="audio/mpeg">
+        <source src="{{ media_url($archive->audio_path) }}" type="audio/mpeg">
  Votre navigateur ne supporte pas l'élément audio.
  </audio>
  </div>

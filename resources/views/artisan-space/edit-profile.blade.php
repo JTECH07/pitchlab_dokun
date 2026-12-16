@@ -31,7 +31,7 @@
  <div class="flex items-center gap-6">
  <div class="relative group w-24 h-24 rounded-full overflow-hidden bg-dokun-charcoal/5 border-2 border-dokun-charcoal/10 flex-shrink-0">
  @if($artisan->photo_path)
- <img src="{{ asset('storage/' . $artisan->photo_path) }}" alt="" class="w-full h-full object-cover" id="edit-profile-photo-preview">
+ <img src="{{ $artisan->image_url }}" alt="" class="w-full h-full object-cover" id="edit-profile-photo-preview">
  @else
  <div class="w-full h-full flex items-center justify-center text-4xl text-dokun-charcoal/20" id="edit-profile-photo-preview-placeholder"></div>
  <img src="" alt="" class="w-full h-full object-cover hidden" id="edit-profile-photo-preview">
