@@ -56,6 +56,16 @@ else
     echo "==> Database already seeded (${seed_count} users), skipping seed."
 fi
 
+# Admin account from environment (idempotent, safe on every boot).
+if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
+    php artisan dokun:sync-admin || echo "==> Admin sync failed (non-blocking)."
+fi
+
+# One-time hardening: replace known demo passwords with random ones.
+if [ "${SECURE_DEMO_PASSWORDS:-false}" = "true" ]; then
+    php artisan dokun:secure-demo-passwords || echo "==> Demo password hardening failed (non-blocking)."
+fi
+
 # Cache config & routes for performance. Views compile on demand.
 php artisan config:cache || true
 php artisan route:cache || true

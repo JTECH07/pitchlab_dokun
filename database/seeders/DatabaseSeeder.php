@@ -32,22 +32,40 @@ class DatabaseSeeder extends Seeder
         }
 
         // ─── Admin ────────────────────────────────────────────────
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@dokun.bj'],
-            [
-                'name' => 'Admin DOKUN',
-                'password' => bcrypt('password'),
-                'role' => 'admin',
-            ]
-        );
-        $admin =User::firstOrCreate(
-            ['email' => 'alayejoseph1@gmail.com'],
-            [
-                'name' => 'J-Admin DOKUN',
-                'password' => bcrypt('J-Admin'),
-                'role' => 'admin',
-            ]
-        );
+        // Aucun identifiant admin n'est codé en dur : en production, définir
+        // ADMIN_EMAIL et ADMIN_PASSWORD dans les variables d'environnement.
+        $isProduction = app()->environment('production');
+        $admin = null;
+        $adminEmail = config('dokun.admin_email');
+        $adminPassword = config('dokun.admin_password');
+
+        if ($adminEmail && $adminPassword) {
+            $admin = User::updateOrCreate(
+                ['email' => $adminEmail],
+                [
+                    'name' => config('dokun.admin_name', 'Admin ƉƆKUN'),
+                    'password' => bcrypt($adminPassword),
+                    'role' => 'admin',
+                ]
+            );
+        } elseif (! $isProduction) {
+            $admin = User::firstOrCreate(
+                ['email' => 'admin@dokun.bj'],
+                [
+                    'name' => 'Admin DOKUN',
+                    'password' => bcrypt('password'),
+                    'role' => 'admin',
+                ]
+            );
+        } else {
+            $admin = User::where('role', 'admin')->first();
+        }
+
+        if (! $admin) {
+            $this->command->warn(
+                'Aucun compte admin créé. Définissez ADMIN_EMAIL et ADMIN_PASSWORD dans Render.'
+            );
+        }
 
         // ─── Catégories ──────────────────────────────────────────
         $catArtisanat = Category::firstOrCreate(
@@ -181,7 +199,11 @@ class DatabaseSeeder extends Seeder
         );
 
         // ─── Utilisateurs Artisans ────────────────────────────────
-        $passwordBcrypt = bcrypt('dokun2026');
+        // En production, les comptes de démo reçoivent un mot de passe aléatoire
+        // (ou DEMO_PASSWORD s'il est défini) au lieu d'un mot de passe public.
+        $demoPassword = config('dokun.demo_password')
+            ?: ($isProduction ? Str::random(40) : 'dokun2026');
+        $passwordBcrypt = bcrypt($demoPassword);
 
         $userData = [
             [
@@ -508,7 +530,7 @@ class DatabaseSeeder extends Seeder
                 ['email' => $rd['email']],
                 [
                     'name' => $rd['name'],
-                    'password' => bcrypt('password'),
+                    'password' => $passwordBcrypt,
                     'role' => 'artisan',
                 ]
             );
@@ -552,17 +574,21 @@ class DatabaseSeeder extends Seeder
                     'rating' => $rd['rating'],
                     'comment' => $rd['comment'],
                     'status' => 'published',
-                    'moderated_by' => $admin->id,
+                    'moderated_by' => $admin?->id,
                     'moderated_at' => now(),
                 ]
             );
         }
 
         // ─── Données de test complètes (touristes, réservations, moments, etc.) ──
-        try {
-            $this->call(TestDataSeeder::class);
-        } catch (\Throwable $e) {
-            $this->command->warn('TestDataSeeder skipped: ' . $e->getMessage());
+        if (config('dokun.seed_demo_data', true)) {
+            try {
+                $this->call(TestDataSeeder::class);
+            } catch (\Throwable $e) {
+                $this->command->warn('TestDataSeeder skipped: ' . $e->getMessage());
+            }
+        } else {
+            $this->command->info('TestDataSeeder ignoré (SEED_DEMO_DATA=false).');
         }
     }
 }

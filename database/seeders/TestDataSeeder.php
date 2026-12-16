@@ -24,7 +24,10 @@ class TestDataSeeder extends Seeder
 {
     public function run(): void
     {
-        $password = bcrypt('password');
+        $password = bcrypt(
+            config('dokun.demo_password')
+            ?: (app()->environment('production') ? Str::random(40) : 'password')
+        );
 
         // ═══════════════════════════════════════════════════════════
         // TOURISTES
