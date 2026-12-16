@@ -34,6 +34,9 @@ COPY . .
 # Reuse the assets compiled in stage 1
 COPY --from=assets /app/public/build ./public/build
 
+# Upload limits / OPcache for production (moments videos, photos, audio).
+COPY docker/php-production.ini /usr/local/etc/php/conf.d/zz-dokun.ini
+
 # Finish autoloading without running artisan during build (no APP_KEY / DB yet).
 # Package discovery, config and route caching run at container startup.
 RUN composer dump-autoload --optimize --no-dev --no-scripts \

@@ -119,7 +119,7 @@ theme: { extend: {
   </button>
   <div id="featured-audio-player" class="hidden mt-3">
    <audio id="featured-audio" controls class="w-full h-10 rounded-lg">
-    <source src="{{ asset('media/AUD-20260907-WA0010.aac') }}" type="audio/aac">
+    <source src="{{ asset('audio/AUD-20260907-WA0010.aac') }}" type="audio/aac">
    </audio>
    <p class="text-white/40 text-xs mt-2 italic">Houmansé HOUNKPE — Atelier HOUNKPE · Poterie Moderne · Fon</p>
   </div>
