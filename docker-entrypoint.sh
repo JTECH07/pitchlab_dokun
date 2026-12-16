@@ -60,5 +60,30 @@ fi
 php artisan config:cache || true
 php artisan route:cache || true
 
+# Run the queue worker and the scheduler inside the web container so the free
+# plan does not need extra paid services. Disable with RUN_QUEUE_WORKER=false
+# / RUN_SCHEDULER=false if you move them to dedicated Render services later.
+if [ "${RUN_QUEUE_WORKER:-true}" = "true" ]; then
+    echo "==> Starting queue worker (background)"
+    (
+        while true; do
+            php artisan queue:work --sleep=3 --tries=3 --timeout=120
+            echo "==> Queue worker exited, restarting in 2s..."
+            sleep 2
+        done
+    ) &
+fi
+
+if [ "${RUN_SCHEDULER:-true}" = "true" ]; then
+    echo "==> Starting scheduler (background)"
+    (
+        while true; do
+            php artisan schedule:work
+            echo "==> Scheduler exited, restarting in 5s..."
+            sleep 5
+        done
+    ) &
+fi
+
 echo "==> Starting server on 0.0.0.0:${PORT:-8080}"
 exec php artisan serve --host=0.0.0.0 --port="${PORT:-8080}"
