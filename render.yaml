@@ -25,6 +25,28 @@ services:
       # Render asks for this value once, then keeps it secret.
       - key: APP_KEY
         sync: false
+      - key: APP_NAME
+        value: "ƉƆKUN"
+      - key: CONTACT_EMAIL
+        value: contact@dokun.bj
+      # Compte admin : renseigner ces deux secrets dans le dashboard Render.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: "Admin ƉƆKUN"
+      - key: SEED_DEMO_DATA
+        value: "true"
+      # Remplace les mots de passe de démo connus au premier démarrage.
+      # Repasser à "false" après avoir noté les nouveaux mots de passe.
+      - key: SECURE_DEMO_PASSWORDS
+        value: "true"
+      # Stockage des médias : public (éphémère) ou s3 (S3/R2/B2 persistant).
+      # Pour s3, ajouter aussi AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY,
+      # AWS_BUCKET, AWS_ENDPOINT, AWS_URL et AWS_USE_PATH_STYLE_ENDPOINT.
+      - key: MEDIA_DISK
+        value: public
       - key: DB_CONNECTION
         value: pgsql
       # Wired automatically from the PostgreSQL instance declared above.
