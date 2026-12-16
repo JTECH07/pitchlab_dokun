@@ -1,4 +1,5 @@
 {{-- Shared Footer Partial --}}
+@php $contactEmail = config('dokun.contact_email', 'contact@dokun.bj'); @endphp
 <footer class="bg-dokun-charcoal text-white">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 grid grid-cols-1 md:grid-cols-4 gap-10">
  <!-- Brand -->
@@ -30,10 +31,13 @@
  </span>
  </div>
  <div class="mt-5">
- <a href="mailto:{{ env('MAIL_FROM_ADDRESS') }}" class="text-xs px-3 py-1.5 rounded-full bg-white/10 text-white/60 hover:text-white hover:bg-white/20 transition-all">
+ <a href="mailto:{{ $contactEmail }}" class="text-xs px-3 py-1.5 rounded-full bg-white/10 text-white/60 hover:text-white hover:bg-white/20 transition-all">
  <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 inline-block mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
- {{ env('MAIL_FROM_ADDRESS') }}
+ {{ $contactEmail }}
  </a>
+ </div>
+ <div class="mt-6">
+ @include('partials.social-links')
  </div>
  </div>
 
@@ -76,7 +80,12 @@
  <div class="border-t border-white/10 py-5">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-3 text-white/40 text-xs">
  <p>© 2026 ƉƆKUN — Porto-Novo. {{ __('app.footer_rights') }}</p>
+ <div class="flex flex-wrap items-center justify-center gap-4">
+ <a href="{{ route('legal.mentions') }}" class="hover:text-white transition-colors">{{ __('app.footer_legal') }}</a>
+ <a href="{{ route('legal.privacy') }}" class="hover:text-white transition-colors">{{ __('app.footer_privacy') }}</a>
+ <span class="text-white/20 hidden sm:inline">|</span>
  <p>{{ __('app.footer_rights_note') }}</p>
+ </div>
  </div>
  </div>
 </footer>

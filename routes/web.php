@@ -113,6 +113,9 @@ Route::get('/contact', function () {
     return view('pages.contact');
 })->name('contact');
 
+Route::view('/mentions-legales', 'pages.legal.mentions')->name('legal.mentions');
+Route::view('/politique-de-confidentialite', 'pages.legal.privacy')->name('legal.privacy');
+
 Route::post('/contact', function (\Illuminate\Http\Request $request) {
     $data = $request->validate([
         'name'    => 'required|string|max:255',
