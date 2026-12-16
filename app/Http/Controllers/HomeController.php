@@ -2,35 +2,99 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Artisan;
+use App\Models\Category;
+use App\Models\Review;
+use App\Models\SavoirFaire;
+use App\Models\User;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        $categories = \App\Models\Category::all();
-        // 3 artisans pour les cartes de présentation
-        $artisans = \App\Models\Artisan::with('savoirFaires')->where('status', 'published')->take(3)->get();
+        $categories = Category::all();
+        // 5 artisans pour le carrousel de présentation
+        $artisans = Artisan::with('savoirFaires')->where('status', 'published')->latest()->take(5)->get();
         // Compteurs réels affichés dans la barre de statistiques
-        $artisansCount = \App\Models\Artisan::where('status', 'published')->count();
-        $categoriesCount = \App\Models\Category::count();
+        $artisansCount = Artisan::where('status', 'published')->count();
+        $categoriesCount = Category::count();
         // Nombre d'artisans publiés par catégorie (badges des cartes savoir-faire)
-        $artisanCounts = \App\Models\Artisan::where('status', 'published')
+        $artisanCounts = Artisan::where('status', 'published')
             ->whereNotNull('category_id')
             ->selectRaw('category_id, COUNT(*) as total')
             ->groupBy('category_id')
             ->pluck('total', 'category_id');
         // TOUS les artisans publiés géolocalisés pour la carte d'accueil
-        $mapArtisans = \App\Models\Artisan::with('savoirFaires')
+        $mapArtisans = Artisan::with('savoirFaires')
             ->where('status', 'published')
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->get()
             ->each(fn ($a) => $a->append('image_url'));
-        $quartiers = \App\Http\Controllers\MapController::quartiersWithArtisans();
-        
-        $visitorCount = \App\Models\User::count();
+        $quartiers = MapController::quartiersWithArtisans();
 
-        return view('welcome', compact('categories', 'artisans', 'mapArtisans', 'quartiers', 'artisansCount', 'categoriesCount', 'artisanCounts', 'visitorCount'));
+        $visitorCount = User::count();
+
+        // Savoir-faire mis en avant dans le carrousel.
+        $featuredSavoirFaires = SavoirFaire::with('category')->take(5)->get();
+
+        // Témoignages publiés (les plus récents).
+        $testimonials = Review::with('user', 'artisan')
+            ->where('status', 'published')
+            ->latest()
+            ->take(6)
+            ->get();
+
+        // Remplacez ces entrées par vos partenaires réels (nom, url, logo).
+        $partners = [
+            ['name' => 'Institutions culturelles', 'initials' => 'IC', 'url' => route('contact'), 'desc' => 'Ministères, musées et centres culturels'],
+            ['name' => 'Offices de tourisme', 'initials' => 'OT', 'url' => route('contact'), 'desc' => 'Promotion du territoire et des visites'],
+            ['name' => 'Universités & recherche', 'initials' => 'UR', 'url' => route('contact'), 'desc' => 'Transmission et recherche sur le patrimoine'],
+            ['name' => 'Médias partenaires', 'initials' => 'MP', 'url' => route('contact'), 'desc' => 'Récits et diffusion de la culture béninoise'],
+            ['name' => 'ONG & fondations', 'initials' => 'OF', 'url' => route('contact'), 'desc' => 'Soutien aux artisans et aux communautés'],
+        ];
+
+        // Actualités éditoriales statiques : modifiables directement ici.
+        $news = [
+            [
+                'title' => 'ƉƆKUN Moments : partagez vos souvenirs d\'atelier',
+                'excerpt' => 'Une photo, une vidéo, un récit : conservez et partagez les moments vécus aux côtés des artisans.',
+                'image' => 'images/poterie_en_action.png',
+                'url' => route('moments.index'),
+                'date' => 'Décembre 2026',
+                'tag' => 'Communauté',
+            ],
+            [
+                'title' => 'Les voix du patrimoine s\'archivent',
+                'excerpt' => 'ƉƆKUN Voice collecte les récits des maîtres artisans en fon et en gun pour les transmettre aux nouvelles générations.',
+                'image' => 'images/tisserand.jpg',
+                'url' => route('artisans.index'),
+                'date' => 'Novembre 2026',
+                'tag' => 'Patrimoine',
+            ],
+            [
+                'title' => 'Porto-Novo, capitale du patrimoine vivant',
+                'excerpt' => 'Parcourez la carte interactive et rencontrez les artisans de Catchi, Djradjè, Haussoumi et bien d\'autres quartiers.',
+                'image' => 'images/drum.jpg',
+                'url' => route('carte'),
+                'date' => 'Octobre 2026',
+                'tag' => 'Territoire',
+            ],
+        ];
+
+        return view('welcome', compact(
+            'categories',
+            'artisans',
+            'mapArtisans',
+            'quartiers',
+            'artisansCount',
+            'categoriesCount',
+            'artisanCounts',
+            'visitorCount',
+            'featuredSavoirFaires',
+            'testimonials',
+            'partners',
+            'news'
+        ));
     }
 }

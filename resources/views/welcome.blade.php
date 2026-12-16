@@ -46,8 +46,11 @@
  .sf-card::after{content:'';position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(105deg,transparent,rgba(201,148,36,.14),transparent);transform:skewX(-20deg);transition:left .8s ease;pointer-events:none;}
  .sf-card:hover::after{left:135%;}
 
- /* Galerie terrain en défilement continu */
- .marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+  /* Galerie terrain en défilement continu */
+  .marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+  .no-scrollbar{scrollbar-width:none;-ms-overflow-style:none;}
+  .no-scrollbar::-webkit-scrollbar{display:none;}
+  .video-lang-btn.is-active{border-color:rgba(201,148,36,.6);background:rgba(201,148,36,.12);color:#fff;}
  .marquee__track{display:flex;gap:1.25rem;width:max-content;min-width:100%;}
  .marquee-left .marquee__track, .marquee-right .marquee__track{animation:marquee-scroll 42s linear infinite;}
  .marquee-right .marquee__track{animation-name:marquee-scroll-rtl;}
@@ -385,6 +388,63 @@
  </div>
 </section>
 
+<!-- VIDÉO EXPLICATIVE -->
+<section id="video" class="py-24 bg-[#17201D] relative overflow-hidden">
+ <div class="absolute inset-0 wax-pattern opacity-25"></div>
+ <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+ <div class="text-center mb-12 fade-up">
+ <span class="inline-block mb-4 px-4 py-1.5 rounded-full border border-[#C99424]/40 bg-[#C99424]/10 text-[#C99424] text-xs font-bold uppercase tracking-[0.2em]">{{ __('app.welcome_video_badge') }}</span>
+ <h2 class="serif text-4xl md:text-5xl text-white mb-4">{{ __('app.welcome_video_title') }}</h2>
+ <p class="text-white/60 max-w-2xl mx-auto text-lg">{{ __('app.welcome_video_sub') }}</p>
+ </div>
+ @php
+ $videoFiles = [
+ 'fr' => public_path('videos/explication-fr.mp4'),
+ 'fon' => public_path('videos/explication-fon.mp4'),
+ 'gun' => public_path('videos/explication-gun.mp4'),
+ ];
+ $hasVideo = collect($videoFiles)->contains(fn ($path) => file_exists($path));
+ @endphp
+ <div class="grid lg:grid-cols-3 gap-6 items-start">
+ <div class="lg:col-span-2 rounded-[2rem] overflow-hidden border border-white/10 bg-black/40 shadow-2xl">
+ @if($hasVideo)
+ <video id="explication-video" class="w-full aspect-video bg-black" controls playsinline preload="metadata" poster="{{ url('images/hero/tourisme_porto_novo.png') }}">
+ <source src="{{ url('videos/explication-fr.mp4') }}" type="video/mp4">
+ </video>
+ @else
+ <div class="relative aspect-video">
+ <img src="{{ url('images/hero/tourisme_porto_novo.png') }}" class="absolute inset-0 w-full h-full object-cover opacity-60" alt="">
+ <div class="absolute inset-0 bg-gradient-to-t from-[#17201D] via-[#17201D]/40 to-transparent"></div>
+ <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+ <div class="w-16 h-16 rounded-full bg-[#C99424] text-white flex items-center justify-center mb-5 shadow-xl">
+ <svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+ </div>
+ <p class="text-white text-lg font-semibold max-w-md">{{ __('app.welcome_video_unavailable') }}</p>
+ <a href="{{ route('artisans.index') }}" class="mt-5 inline-flex items-center gap-2 px-6 py-3 bg-white text-[#064E3B] font-bold rounded-full hover:bg-[#F8F6F0] transition text-sm">{{ __('app.welcome_video_cta') }}</a>
+ </div>
+ </div>
+ @endif
+ </div>
+ <div class="bg-white/5 border border-white/10 rounded-[2rem] p-6">
+ <p class="text-[#C99424] text-xs font-bold uppercase tracking-[0.2em] mb-4">{{ __('app.welcome_video_choose') }}</p>
+ <div class="space-y-3">
+ @foreach([
+ 'fr' => __('app.welcome_video_lang_fr'),
+ 'fon' => __('app.welcome_video_lang_fon'),
+ 'gun' => __('app.welcome_video_lang_gun'),
+ ] as $lang => $label)
+ <button type="button" data-lang="{{ $lang }}" onclick="switchVideo('{{ $lang }}', this)" class="video-lang-btn w-full flex items-center justify-between gap-3 px-5 py-4 rounded-xl border border-white/10 text-white/80 hover:border-[#C99424]/50 hover:bg-white/10 transition {{ $loop->first ? 'is-active' : '' }}">
+ <span class="font-semibold">{{ $label }}</span>
+ <span class="text-[10px] font-bold uppercase tracking-wider text-[#C99424]">{{ $lang }}</span>
+ </button>
+ @endforeach
+ </div>
+ <p class="text-white/40 text-xs leading-relaxed mt-5">{{ __('app.welcome_video_hint') }}</p>
+ </div>
+ </div>
+ </div>
+</section>
+
 <!-- ARTISANS -->
 <section id="artisans" class="py-24 bg-[#F8F6F0]">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -398,9 +458,10 @@
  {{ __('app.welcome_explore_directory') }}
  </a>
  </div>
- <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+ <div class="relative">
+ <div id="artisans-track" class="no-scrollbar flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4">
  @foreach($artisans as $artisan)
- <a href="{{ route('artisans.show', $artisan->id) }}" class="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100 group hover:-translate-y-1 transition-all duration-300 block">
+ <a href="{{ route('artisans.show', $artisan->id) }}" class="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-[31%] bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100 group hover:-translate-y-1 transition-all duration-300 block">
  <div class="h-64 relative overflow-hidden">
  <img src="{{ $artisan->image_url }}" alt="{{ $artisan->first_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
  <div class="absolute top-4 left-4 bg-white/95 px-3 py-1.5 rounded-lg text-xs font-bold text-[#064E3B]">{{ $artisan->address }}</div>
@@ -418,8 +479,63 @@
  </a>
  @endforeach
  </div>
+ <div class="flex justify-center gap-3 mt-6 md:justify-end">
+ <button type="button" onclick="scrollTrack('artisans-track', -1)" aria-label="{{ __('app.welcome_carousel_prev') }}" class="w-11 h-11 rounded-full border-2 border-[#064E3B]/20 text-[#064E3B] flex items-center justify-center hover:bg-[#064E3B] hover:text-white hover:border-[#064E3B] transition-colors">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+ </button>
+ <button type="button" onclick="scrollTrack('artisans-track', 1)" aria-label="{{ __('app.welcome_carousel_next') }}" class="w-11 h-11 rounded-full border-2 border-[#064E3B]/20 text-[#064E3B] flex items-center justify-center hover:bg-[#064E3B] hover:text-white hover:border-[#064E3B] transition-colors">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+ </button>
+ </div>
+ </div>
  <div class="text-center mt-10 md:hidden">
  <a href="{{ route('artisans.index') }}" class="inline-flex items-center gap-2 px-8 py-4 border-2 border-[#064E3B] text-[#064E3B] font-bold rounded-full hover:bg-[#064E3B] hover:text-white transition-colors">{{ __('app.welcome_explore_directory') }}</a>
+ </div>
+ </div>
+</section>
+
+<!-- SAVOIR-FAIRE À LA UNE -->
+<section class="py-24 bg-white">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6 fade-up">
+ <div>
+ <span class="text-[#C99424] text-xs font-bold uppercase tracking-[0.2em]">{{ __('app.welcome_featured_sf_badge') }}</span>
+ <h2 class="serif text-4xl md:text-5xl text-[#064E3B] mt-3 mb-3">{{ __('app.welcome_featured_sf_title') }}</h2>
+ <p class="text-[#17201D]/60 text-lg max-w-xl">{{ __('app.welcome_featured_sf_sub') }}</p>
+ <div class="h-1 w-20 bg-[#C99424] mt-5"></div>
+ </div>
+ <a href="{{ route('savoir-faire.index') }}" class="hidden md:inline-flex items-center gap-2 px-6 py-3 border-2 border-[#064E3B] text-[#064E3B] font-bold rounded-full hover:bg-[#064E3B] hover:text-white transition-colors">
+ {{ __('app.welcome_featured_sf_cta') }}
+ </a>
+ </div>
+ <div class="relative">
+ <div id="sf-track" class="no-scrollbar flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4">
+ @foreach($featuredSavoirFaires as $sf)
+ <a href="{{ route('savoir-faire.show', $sf->slug) }}" class="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-[31%] group relative bg-[#F8F6F0] rounded-2xl overflow-hidden border border-gray-100 hover:border-[#C99424]/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+ <div class="h-44 overflow-hidden relative">
+ <img src="{{ $sf->image_url }}" alt="{{ $sf->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+ <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+ <span class="absolute bottom-4 left-4 text-white text-[10px] font-bold uppercase tracking-wider">{{ $sf->category?->name }}</span>
+ </div>
+ <div class="p-6">
+ <h3 class="serif text-xl text-[#17201D] mb-2 group-hover:text-[#064E3B] transition-colors">{{ $sf->name }}</h3>
+ <p class="text-[#17201D]/60 text-sm leading-relaxed line-clamp-2 mb-4">{{ \Illuminate\Support\Str::limit($sf->description, 120) }}</p>
+ <span class="text-[#C99424] font-bold text-xs uppercase tracking-wider inline-flex items-center gap-1 group-hover:gap-3 transition-all">{{ __('app.welcome_sf_discover') }} →</span>
+ </div>
+ </a>
+ @endforeach
+ </div>
+ <div class="flex justify-center gap-3 mt-6 md:justify-end">
+ <button type="button" onclick="scrollTrack('sf-track', -1)" aria-label="{{ __('app.welcome_carousel_prev') }}" class="w-11 h-11 rounded-full border-2 border-[#064E3B]/20 text-[#064E3B] flex items-center justify-center hover:bg-[#064E3B] hover:text-white hover:border-[#064E3B] transition-colors">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+ </button>
+ <button type="button" onclick="scrollTrack('sf-track', 1)" aria-label="{{ __('app.welcome_carousel_next') }}" class="w-11 h-11 rounded-full border-2 border-[#064E3B]/20 text-[#064E3B] flex items-center justify-center hover:bg-[#064E3B] hover:text-white hover:border-[#064E3B] transition-colors">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+ </button>
+ </div>
+ </div>
+ <div class="text-center mt-10 md:hidden">
+ <a href="{{ route('savoir-faire.index') }}" class="inline-flex items-center gap-2 px-8 py-4 border-2 border-[#064E3B] text-[#064E3B] font-bold rounded-full hover:bg-[#064E3B] hover:text-white transition-colors">{{ __('app.welcome_featured_sf_cta') }}</a>
  </div>
  </div>
 </section>
@@ -604,6 +720,118 @@
  </div>
 </section>
 
+<!-- PARTENAIRES -->
+<section class="py-24 bg-[#F8F6F0] relative overflow-hidden">
+ <div class="absolute inset-0 wax-pattern opacity-20"></div>
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+ <div class="text-center mb-14 fade-up">
+ <span class="text-[#C99424] text-xs font-bold uppercase tracking-[0.2em]">{{ __('app.welcome_partners_badge') }}</span>
+ <h2 class="serif text-4xl md:text-5xl text-[#064E3B] mt-3 mb-3">{{ __('app.welcome_partners_title') }}</h2>
+ <p class="text-[#17201D]/60 text-lg max-w-2xl mx-auto">{{ __('app.welcome_partners_sub') }}</p>
+ <div class="h-1 w-20 bg-[#C99424] mx-auto mt-5"></div>
+ </div>
+ <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
+ @foreach($partners as $partner)
+ <a href="{{ $partner['url'] }}" class="group bg-white rounded-2xl border border-gray-100 p-6 text-center hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+ <div class="w-16 h-16 mx-auto rounded-2xl bg-[#064E3B] text-[#C99424] serif text-2xl font-bold flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">{{ $partner['initials'] }}</div>
+ <h3 class="font-bold text-sm text-[#17201D]">{{ $partner['name'] }}</h3>
+ <p class="text-[#17201D]/50 text-xs mt-2 leading-relaxed">{{ $partner['desc'] }}</p>
+ </a>
+ @endforeach
+ </div>
+ <div class="text-center mt-10">
+ <a href="{{ route('contact') }}" class="inline-flex items-center gap-2 px-7 py-3 border-2 border-[#064E3B] text-[#064E3B] font-bold rounded-full hover:bg-[#064E3B] hover:text-white transition-colors">{{ __('app.welcome_partners_cta') }} →</a>
+ </div>
+ </div>
+</section>
+
+<!-- TÉMOIGNAGES -->
+<section class="py-24 bg-white">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ <div class="text-center mb-14 fade-up">
+ <span class="text-[#C99424] text-xs font-bold uppercase tracking-[0.2em]">{{ __('app.welcome_testimonials_badge') }}</span>
+ <h2 class="serif text-4xl md:text-5xl text-[#064E3B] mt-3 mb-3">{{ __('app.welcome_testimonials_title') }}</h2>
+ <p class="text-[#17201D]/60 text-lg max-w-2xl mx-auto">{{ __('app.welcome_testimonials_sub') }}</p>
+ <div class="h-1 w-20 bg-[#C99424] mx-auto mt-5"></div>
+ </div>
+ @if($testimonials->isNotEmpty())
+ <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+ @foreach($testimonials as $review)
+ @php
+ $name = $review->user?->name ?? __('app.welcome_testimonial_visitor');
+ $parts = preg_split('/\s+/', trim($name));
+ $initials = strtoupper(substr($parts[0] ?? 'V', 0, 1) . substr($parts[1] ?? '', 0, 1));
+ @endphp
+ <article class="bg-[#F8F6F0] rounded-2xl p-7 border border-gray-100 hover:shadow-lg transition-shadow">
+ <div class="flex items-center gap-4 mb-5">
+ <div class="w-12 h-12 rounded-full bg-[#064E3B] text-[#C99424] font-bold flex items-center justify-center">{{ $initials }}</div>
+ <div class="min-w-0">
+ <p class="font-bold text-[#17201D] truncate">{{ $name }}</p>
+ <p class="text-[#C99424] text-xs font-semibold uppercase tracking-wider truncate">{{ $review->artisan?->professional_name ?? __('app.welcome_testimonial_artisan') }}</p>
+ </div>
+ </div>
+ <div class="flex gap-1 mb-3 text-[#C99424] text-lg" aria-label="{{ $review->rating }}/5">
+ @for($i = 1; $i <= 5; $i++)<span class="{{ $i <= $review->rating ? '' : 'opacity-20' }}">★</span>@endfor
+ </div>
+ <p class="text-[#17201D]/70 text-sm leading-relaxed">“{{ \Illuminate\Support\Str::limit($review->comment, 180) }}”</p>
+ </article>
+ @endforeach
+ </div>
+ @else
+ <div class="text-center bg-[#F8F6F0] rounded-2xl p-10 border border-gray-100 max-w-2xl mx-auto">
+ <p class="text-[#17201D]/60">{{ __('app.welcome_testimonials_empty') }}</p>
+ <a href="{{ route('artisans.index') }}" class="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-[#064E3B] text-white font-bold rounded-full hover:bg-[#064E3B]/90 transition">{{ __('app.welcome_testimonials_cta') }} →</a>
+ </div>
+ @endif
+ </div>
+</section>
+
+<!-- ACTUALITÉS -->
+<section class="py-24 bg-[#F8F6F0] relative overflow-hidden">
+ <div class="absolute inset-0 wax-pattern opacity-20"></div>
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+ <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6 fade-up">
+ <div>
+ <span class="text-[#C99424] text-xs font-bold uppercase tracking-[0.2em]">{{ __('app.welcome_news_badge') }}</span>
+ <h2 class="serif text-4xl md:text-5xl text-[#064E3B] mt-3 mb-3">{{ __('app.welcome_news_title') }}</h2>
+ <p class="text-[#17201D]/60 text-lg max-w-xl">{{ __('app.welcome_news_sub') }}</p>
+ <div class="h-1 w-20 bg-[#C99424] mt-5"></div>
+ </div>
+ </div>
+ <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+ @foreach($news as $item)
+ <a href="{{ $item['url'] }}" class="group bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+ <div class="h-48 overflow-hidden relative">
+ <img src="{{ url($item['image']) }}" alt="{{ $item['title'] }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+ <span class="absolute top-4 left-4 bg-[#C99424] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">{{ $item['tag'] }}</span>
+ </div>
+ <div class="p-6">
+ <p class="text-[#17201D]/40 text-xs font-semibold uppercase tracking-wider mb-2">{{ $item['date'] }}</p>
+ <h3 class="serif text-xl text-[#17201D] mb-3 group-hover:text-[#064E3B] transition-colors">{{ $item['title'] }}</h3>
+ <p class="text-[#17201D]/60 text-sm leading-relaxed mb-4">{{ $item['excerpt'] }}</p>
+ <span class="text-[#C99424] font-bold text-xs uppercase tracking-wider inline-flex items-center gap-1 group-hover:gap-3 transition-all">{{ __('app.welcome_news_read') }} →</span>
+ </div>
+ </a>
+ @endforeach
+ </div>
+ </div>
+</section>
+
+<!-- RÉSEAUX SOCIAUX -->
+<section class="py-20 bg-[#064E3B] text-white relative overflow-hidden">
+ <div class="absolute inset-0 wax-pattern opacity-30"></div>
+ <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+ <h2 class="serif text-3xl md:text-4xl mb-3">{{ __('app.welcome_social_title') }}</h2>
+ <p class="text-white/70 mb-8 max-w-2xl mx-auto">{{ __('app.welcome_social_sub') }}</p>
+ <div class="flex justify-center">
+ @include('partials.social-links', [
+ 'linkClass' => 'w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white hover:bg-[#C99424] hover:border-[#C99424] transition-colors',
+ 'iconClass' => 'w-5 h-5',
+ ])
+ </div>
+ </div>
+</section>
+
 <!-- CTA FINAL -->
 <section class="py-28 text-center relative overflow-hidden">
  <img src="{{ url('images/dokun_bg.jpeg') }}" class="absolute inset-0 w-full h-full object-cover" alt="" loading="lazy">
@@ -621,6 +849,27 @@
 
 <!-- FOOTER -->
 @include('partials.footer')
+
+<!-- CARROUSELS & VIDÉO MULTILINGUE -->
+<script>
+ function scrollTrack(id, dir) {
+  const el = document.getElementById(id);
+  if (el) el.scrollBy({ left: dir * Math.min(el.clientWidth * 0.8, 520), behavior: 'smooth' });
+ }
+ function switchVideo(lang, btn) {
+  const video = document.getElementById('explication-video');
+  if (video) {
+   const source = video.querySelector('source');
+   if (source) {
+    source.src = '{{ url('videos') }}/explication-' + lang + '.mp4';
+    video.load();
+    video.play().catch(() => {});
+   }
+  }
+  document.querySelectorAll('.video-lang-btn').forEach(b => b.classList.remove('is-active'));
+  if (btn) btn.classList.add('is-active');
+ }
+</script>
 
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
