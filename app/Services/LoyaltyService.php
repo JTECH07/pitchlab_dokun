@@ -35,6 +35,7 @@ class LoyaltyService
         'bridge_chat'      => 5,
         'play_win'         => 15,
         'moment_shared'    => 30,
+        'story_completed'  => 30,
     ];
 
     public const LEVELS = [
@@ -100,6 +101,9 @@ class LoyaltyService
             'moment_shared'   => !LoyaltyEvent::where('user_id', $user->id)
                                   ->where('code', $code)
                                   ->whereJsonContains('meta->moment_id', $meta['moment_id'] ?? 0)->exists(),
+            'story_completed' => !LoyaltyEvent::where('user_id', $user->id)
+                                  ->where('code', $code)
+                                  ->whereJsonContains('meta->story_id', $meta['story_id'] ?? 0)->exists(),
             default           => true,
         };
     }
