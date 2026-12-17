@@ -170,11 +170,17 @@ class PaymentController extends Controller
             $status = $tx->status ?? 'unknown';
 
             // Retrouver le pendingPayment en base
-            $pending = PendingPayment::where('fedapay_transaction_id', (string) $transactionId)
-                ->where('status', 'pending')
-                ->first();
+            $pending = PendingPayment::where('fedapay_transaction_id', (string) $transactionId)->first();
 
             if (!$pending) {
+                // Le webhook a peut-être déjà traité le paiement.
+                $reservation = ReservationRequest::where('fedapay_transaction_id', (string) $transactionId)->first();
+
+                if ($reservation) {
+                    return redirect()->route('reservations.receipt', $reservation->qr_code_token)
+                        ->with('success', 'Paiement déjà confirmé. Référence : ' . $reservation->reference);
+                }
+
                 Log::warning('FedaPay callback: no pending payment found', ['tx' => $transactionId]);
                 return redirect()->route('home')
                     ->with('error', 'Réservation introuvable. Si vous avez été débité, contactez le support avec la référence : ' . $transactionId);
@@ -183,49 +189,30 @@ class PaymentController extends Controller
             $reservationData = $pending->reservation_data;
 
             if ($status === 'approved') {
-                $reservationData['payment_status']         = 'paid';
-                $reservationData['fedapay_transaction_id'] = (string) $transactionId;
-                $reservationData['status']                 = 'pending'; // En attente de confirmation artisan
+                $reservation = $this->settleApprovedPayment((string) $transactionId, $reservationData);
 
-                $reservation = ReservationRequest::create($reservationData);
-                $pending->update(['status' => 'completed']);
-
-                // Notifier l'artisan + points fidélité si visiteur connecté
-                $this->notifyArtisan($reservation);
-                if (!empty($reservationData['user_id'])) {
-                    $member = \App\Models\User::find($reservationData['user_id']);
-                    if ($member) app(\App\Services\LoyaltyService::class)->award($member, 'reservation_made', ['reference' => $reservationData['reference']]);
+                if (!$reservation) {
+                    return redirect()->route('home')
+                        ->with('error', 'Paiement approuvé mais réservation introuvable. Contactez le support avec la référence : ' . $transactionId);
                 }
 
                 return redirect()->route('reservations.receipt', $reservation->qr_code_token)
-                    ->with('success', 'Paiement confirmé ! Votre billet est prêt. Référence : ' . $reservationData['reference']);
+                    ->with('success', 'Paiement confirmé ! Votre billet est prêt. Référence : ' . $reservation->reference);
+            }
 
-            } else {
+            if (in_array($status, ['declined', 'canceled'], true)) {
                 $pending->update(['status' => 'failed']);
 
                 return redirect()->route('artisans.show', $reservationData['artisan_id'])
                     ->with('error', 'Paiement non validé (statut : ' . $status . '). Aucun débit n\'a été effectué. Référence : ' . $reservationData['reference']);
             }
 
-        } catch (\Exception $e) {
+            // Pending / unknown : ne pas créer de réservation payée, le webhook fera le nécessaire.
+            return redirect()->route('artisans.show', $reservationData['artisan_id'])
+                ->with('info', 'Paiement en cours de vérification (statut : ' . $status . '). Référence : ' . $reservationData['reference']);
+
+        } catch (\Throwable $e) {
             Log::error('FedaPay callback error', ['error' => $e->getMessage(), 'tx' => $transactionId]);
-
-            // Enregistrer avec statut pending pour vérification via webhook
-            $pending = PendingPayment::where('fedapay_transaction_id', (string) $transactionId)->first();
-            if ($pending) {
-                $reservationData = $pending->reservation_data;
-                $reservationData['payment_status'] = 'pending';
-                $reservationData['fedapay_transaction_id'] = (string) $transactionId;
-                $reservationData['status'] = 'pending';
-                $reservation = ReservationRequest::create($reservationData);
-                $pending->update(['status' => 'pending']);
-
-                // Paiement en cours de vérification : prévenir quand même l'artisan
-                $this->notifyArtisan($reservation);
-
-                return redirect()->route('reservations.receipt', $reservation->qr_code_token)
-                    ->with('success', 'Réservation enregistrée. Vérification du paiement en cours. Référence : ' . $reservationData['reference']);
-            }
 
             return redirect()->route('home')
                 ->with('error', 'Erreur lors de la vérification du paiement. Référence transaction : ' . $transactionId);
@@ -238,7 +225,30 @@ class PaymentController extends Controller
      */
     public function webhook(Request $request)
     {
-        $payload       = $request->all();
+        $secret = (string) config('services.fedapay.webhook_secret', '');
+
+        if ($secret === '') {
+            Log::error('FedaPay webhook secret is not configured (FEDAPAY_WEBHOOK_SECRET).');
+
+            if (app()->environment('production')) {
+                return response()->json(['error' => 'Webhook secret not configured.'], 500);
+            }
+        } else {
+            $signature = (string) $request->header('X-FEDAPAY-SIGNATURE');
+
+            try {
+                \FedaPay\Webhook::constructEvent($request->getContent(), $signature, $secret);
+            } catch (\Throwable $e) {
+                Log::warning('FedaPay webhook signature verification failed', [
+                    'error' => $e->getMessage(),
+                    'ip'    => $request->ip(),
+                ]);
+
+                return response()->json(['error' => 'Invalid signature.'], 400);
+            }
+        }
+
+        $payload       = $request->json()->all();
         $eventName     = $payload['name'] ?? null;
         $transactionId = $payload['object']['id'] ?? null;
 
@@ -249,19 +259,7 @@ class PaymentController extends Controller
         }
 
         if ($eventName === 'transaction.approved') {
-            // Callback raté ? Si le pending était encore 'pending', l'artisan n'a pas été notifié
-            $callbackMissed = PendingPayment::where('fedapay_transaction_id', (string) $transactionId)
-                ->where('status', 'pending')->exists();
-
-            ReservationRequest::where('fedapay_transaction_id', (string) $transactionId)
-                ->update(['payment_status' => 'paid']);
-            PendingPayment::where('fedapay_transaction_id', (string) $transactionId)
-                ->update(['status' => 'completed']);
-
-            if ($callbackMissed) {
-                $missed = ReservationRequest::where('fedapay_transaction_id', (string) $transactionId)->first();
-                if ($missed) $this->notifyArtisan($missed);
-            }
+            $this->settleApprovedPayment((string) $transactionId);
         }
 
         if ($eventName === 'transaction.declined' || $eventName === 'transaction.canceled') {
@@ -272,6 +270,57 @@ class PaymentController extends Controller
         }
 
         return response()->json(['received' => true], 200);
+    }
+
+    /**
+     * Crée la réservation une seule fois pour une transaction approuvée.
+     * Idempotent : un webhook rejoué ne duplique ni réservation ni email.
+     */
+    private function settleApprovedPayment(string $transactionId, ?array $reservationData = null): ?ReservationRequest
+    {
+        $existing = ReservationRequest::where('fedapay_transaction_id', $transactionId)->first();
+
+        if ($existing) {
+            if ($existing->payment_status !== 'paid') {
+                $existing->update(['payment_status' => 'paid']);
+            }
+
+            PendingPayment::where('fedapay_transaction_id', $transactionId)
+                ->update(['status' => 'completed']);
+
+            return $existing;
+        }
+
+        $pending = PendingPayment::where('fedapay_transaction_id', $transactionId)->first();
+
+        if (!$pending) {
+            Log::warning('FedaPay approved transaction has no pending payment or reservation', [
+                'tx' => $transactionId,
+            ]);
+
+            return null;
+        }
+
+        $reservationData ??= $pending->reservation_data;
+        $reservationData['payment_status']         = 'paid';
+        $reservationData['fedapay_transaction_id'] = $transactionId;
+        $reservationData['status']                 = 'pending'; // En attente de confirmation artisan
+
+        $reservation = ReservationRequest::create($reservationData);
+        $pending->update(['status' => 'completed']);
+
+        $this->notifyArtisan($reservation);
+
+        if (!empty($reservationData['user_id'])) {
+            $member = \App\Models\User::find($reservationData['user_id']);
+            if ($member) {
+                app(\App\Services\LoyaltyService::class)->award($member, 'reservation_made', [
+                    'reference' => $reservationData['reference'] ?? $reservation->reference,
+                ]);
+            }
+        }
+
+        return $reservation;
     }
 
     /**
