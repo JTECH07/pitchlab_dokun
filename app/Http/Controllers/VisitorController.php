@@ -105,11 +105,13 @@ class VisitorController extends Controller
             'perfect_quiz' => 'Quiz parfait', 'reservation_made' => 'Réservation confirmée',
             'review_published' => 'Témoignage publié', 'favorite_added' => 'Artisan favori',
             'bridge_chat' => 'Discussion Bridge',
+            'story_completed' => 'Histoire terminée',
         ] : [
             'daily_visit' => 'Daily visit', 'lesson_completed' => 'Lesson completed',
             'perfect_quiz' => 'Perfect quiz', 'reservation_made' => 'Reservation confirmed',
             'review_published' => 'Review published', 'favorite_added' => 'Artisan added to favorites',
             'bridge_chat' => 'Bridge chat',
+            'story_completed' => 'Story completed',
         ];
         $eventLabel = fn (string $code) => $labels[$code] ?? ucfirst(str_replace('_', ' ', $code));
 
