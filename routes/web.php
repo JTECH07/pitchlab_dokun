@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ProductAdminController;
 use App\Http\Controllers\Admin\OrderAdminController;
 use App\Http\Controllers\Admin\PayoutAdminController;
 use App\Http\Controllers\Admin\EventAdminController;
+use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\ArtisanProductController;
 use App\Http\Controllers\ArtisanPublicController;
 use App\Http\Controllers\ArtisanSpaceController;
@@ -354,7 +355,15 @@ Route::middleware('auth')->prefix('features')->name('features.')->group(function
     Route::post('/bridge/{artisan}',        [PitchlabFeaturesController::class, 'bridgeChat'])
         ->middleware('throttle:10,1')
         ->name('bridge');
+
+    Route::post('/assistant/chat', [AssistantController::class, 'chat'])
+        ->middleware('throttle:15,1')
+        ->name('assistant.chat');
+    Route::post('/assistant/confirm-booking', [AssistantController::class, 'confirmBooking'])
+        ->name('assistant.confirm-booking');
 });
+
+Route::middleware('auth')->get('/assistant', [AssistantController::class, 'index'])->name('assistant.index');
 
 // API consultation — membres uniquement (pages déjà protégées)
 Route::middleware('auth')->prefix('features')->name('features.')->group(function () {

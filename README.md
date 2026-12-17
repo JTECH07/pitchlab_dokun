@@ -105,6 +105,15 @@ Les comptes `guide`, `partner`, `institution` et `researcher` disposent d'un tab
 - Taux de commission partenaire : `DOKUN_COMMISSION_PARTNER` (5 % par défaut).
 - Événements : gestion par les partenaires sur `/partenaire/evenements`, modération admin sur `/admin/events`, pages publiques `/evenements` et inscription en ligne avec contrôle de capacité.
 
+### Assistant culturel IA (ƉƆKUN AI)
+
+L'assistant est disponible sur `/assistant` (membres connectés). Le flux est : Utilisateur → Laravel → `DokunAssistantService` → Gemini (`function calling`) → Laravel → Utilisateur. La clé `GEMINI_API_KEY` reste exclusivement côté serveur.
+
+- Outils métier appelés par le modèle : `searchExperiences`, `searchKnowledge`, `recommendExperience`, `checkAvailability`, `createReservation`.
+- Les réponses factuelles (prix, artisans, événements, glossaire) proviennent uniquement de la base ; en l'absence de source vérifiée, l'assistant répond « Je ne dispose pas d'une information vérifiée sur ce point. »
+- `createReservation` ne crée qu'un brouillon en cache (20 min) ; la réservation n'est enregistrée qu'après clic de confirmation (endpoint `features.assistant.confirm-booking`).
+- Conversations persistées dans `ai_conversations`.
+
 ### Production : base de données Render
 
 La base PostgreSQL gratuite Render expire après 30 jours. Pour un lancement réel, prévoir une base payante ou un PostgreSQL managé avec sauvegardes.
