@@ -12,6 +12,7 @@ class PaymentManager
 
         return match ($name) {
             'fedapay' => app(FedaPayGateway::class),
+            'kkiapay' => app(KkiapayGateway::class),
             default   => throw new InvalidArgumentException("Passerelle de paiement non supportée : {$name}"),
         };
     }

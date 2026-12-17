@@ -91,18 +91,14 @@ class MarketplaceService
 
         $gateway = $this->payments->gateway();
         $nameParts = explode(' ', trim($order->customer_name), 2);
-        $isSandbox = config('services.fedapay.environment', 'sandbox') === 'sandbox';
 
         $customer = [
+            'name' => $order->customer_name,
             'firstname' => $nameParts[0],
             'lastname' => $nameParts[1] ?? 'N/A',
             'email' => $order->customer_email,
-            'phone_number' => [
-                'number' => $isSandbox
-                    ? '64000001'
-                    : preg_replace('/\D/', '', $order->customer_phone),
-                'country' => 'BJ',
-            ],
+            'phone' => $order->customer_phone,
+            'country' => 'BJ',
         ];
 
         $result = $gateway->createPayment([
@@ -111,6 +107,10 @@ class MarketplaceService
             'description' => 'Commande ƉƆKUN ' . $order->reference,
             'callback_url' => route('marketplace.payment.callback'),
             'customer' => $customer,
+            'metadata' => [
+                'type' => 'marketplace',
+                'order_reference' => $order->reference,
+            ],
         ]);
 
         PendingOrderPayment::where('order_id', $order->id)

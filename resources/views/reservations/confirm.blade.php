@@ -109,7 +109,7 @@
  </div>
  </div>
 
- <!-- ③ Mode de paiement — 100% en ligne via FedaPay -->
+ <!-- ③ Mode de paiement — 100% en ligne via la passerelle active -->
  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-7">
  <h2 class="serif text-2xl text-dokun-green mb-2">③ {{ __('app.res_payment_method') }}</h2>
  <p class="text-xs text-gray-400 mb-5">{{ __('app.res_redirect_note') }}</p>

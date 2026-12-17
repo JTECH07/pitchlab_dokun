@@ -74,10 +74,15 @@ numprocs=2
 | `MAIL_FROM_ADDRESS` | Expéditeur vérifié chez Brevo |
 | `MEDIA_DISK` | `public` en local, `s3` pour S3/R2/B2 en production |
 | `AWS_*` | Identifiants et configuration du stockage S3/R2/B2 |
-| `PAYMENT_GATEWAY` | Passerelle active (`fedapay` par défaut ; abstraction prête pour KKiaPay) |
+| `PAYMENT_GATEWAY` | Passerelle active : `fedapay` (défaut) ou `kkiapay` |
 | `FEDAPAY_SECRET_KEY` | Clé secrète FedaPay |
 | `FEDAPAY_WEBHOOK_SECRET` | Secret de l'endpoint webhook (Workbench → Webhooks) |
 | `FEDAPAY_ENV` | `sandbox` ou `live` |
+| `KKIAPAY_PUBLIC_KEY` | Clé publique KKiaPay (widget) |
+| `KKIAPAY_PRIVATE_KEY` | Clé privée KKiaPay (vérification serveur) |
+| `KKIAPAY_SECRET_KEY` | Clé secrète KKiaPay (vérification serveur) |
+| `KKIAPAY_WEBHOOK_SECRET` | Hash secret du webhook KKiaPay (dashboard) |
+| `KKIAPAY_ENV` | `sandbox` ou `live` |
 | `GEMINI_API_KEY` | Bridge, Voice (transcription audio), assistant IA et traduction (fallback si vide) |
 | `GEMINI_MODEL` | Modèle Gemini utilisé (ex. `gemini-2.5-flash` si le modèle par défaut n'existe plus) |
 | `WHATSAPP_API_TOKEN` | Notifications WhatsApp Cloud API (optionnel) |
@@ -88,6 +93,15 @@ numprocs=2
 Sur Render, `MEDIA_DISK=public` est **éphémère** : les photos, archives vocales et moments sont perdus à chaque redéploiement. Configurer un bucket S3/R2/B2 et passer `MEDIA_DISK=s3`.
 
 Le webhook FedaPay doit être déclaré sur `https://<domaine>/api/fedapay/webhook` et son secret doit être renseigné dans `FEDAPAY_WEBHOOK_SECRET`. Sans ce secret, le webhook est rejeté en production.
+
+### Paiement KKiaPay
+
+Pour activer KKiaPay, définir `PAYMENT_GATEWAY=kkiapay` et renseigner `KKIAPAY_PUBLIC_KEY`, `KKIAPAY_PRIVATE_KEY`, `KKIAPAY_SECRET_KEY`, `KKIAPAY_WEBHOOK_SECRET` et `KKIAPAY_ENV` (`sandbox` ou `live`).
+
+- Le paiement se fait via le widget KKiaPay sur une page de checkout hébergée par ƉƆKUN (`/paiement/kkiapay/{reference}`), compatible réservations et marketplace.
+- Le callback (`/paiement/kkiapay/callback`) et le webhook (`/api/kkiapay/webhook`) vérifient systématiquement la transaction côté serveur via `POST /api/v1/transactions/status` avec les trois clés API et contrôlent le montant attendu.
+- Le webhook doit être déclaré sur `https://<domaine>/api/kkiapay/webhook` avec le hash secret fourni dans le dashboard KKiaPay ; l'en-tête `x-kkiapay-secret` est comparé en temps constant.
+- Les règlements sont idempotents : un rejeu du callback ou du webhook ne duplique ni réservation, ni commande, ni reversement.
 
 ### Marketplace ƉƆKUN
 

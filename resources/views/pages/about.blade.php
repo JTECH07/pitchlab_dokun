@@ -122,7 +122,7 @@
  <ul class="space-y-2 text-white/80 text-sm">
  <li class="flex items-start gap-2"><x-icon name="check-circle" class="w-4 h-4 text-dokun-gold mt-0.5 shrink-0" /> Profils artisans &amp; fiches savoir-faire</li>
  <li class="flex items-start gap-2"><x-icon name="check-circle" class="w-4 h-4 text-dokun-gold mt-0.5 shrink-0" /> Carte interactive géolocalisée</li>
- <li class="flex items-start gap-2"><x-icon name="check-circle" class="w-4 h-4 text-dokun-gold mt-0.5 shrink-0" /> Réservation &amp; paiement FedaPay</li>
+ <li class="flex items-start gap-2"><x-icon name="check-circle" class="w-4 h-4 text-dokun-gold mt-0.5 shrink-0" /> Réservation &amp; paiement sécurisé (KKiaPay / FedaPay)</li>
  <li class="flex items-start gap-2"><x-icon name="check-circle" class="w-4 h-4 text-dokun-gold mt-0.5 shrink-0" /> QR Code d'expérience &amp; témoignage</li>
  <li class="flex items-start gap-2"><x-icon name="check-circle" class="w-4 h-4 text-dokun-gold mt-0.5 shrink-0" /> ƉƆKUN Bridge, Voice, Learn, Play, Moments</li>
  <li class="flex items-start gap-2"><x-icon name="check-circle" class="w-4 h-4 text-dokun-gold mt-0.5 shrink-0" /> Passeport Culturel &amp; Gamification</li>

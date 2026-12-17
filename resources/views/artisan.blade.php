@@ -382,7 +382,7 @@
  </span>
  <h2 class="text-3xl md:text-4xl font-serif text-white mb-3">Réserver une expérience avec {{ $artisan->first_name }}</h2>
  <p class="text-white/80 text-sm leading-relaxed mb-8">
- Choisissez votre formule, personnalisez le nombre de personnes et réglez en toute sécurité via FedaPay.
+ Choisissez votre formule, personnalisez le nombre de personnes et réglez en toute sécurité en ligne.
  </p>
  <a href="{{ route('payment.confirm', $artisan->id) }}"
  class="inline-flex items-center justify-center gap-3 px-8 py-5 bg-dokun-gold text-dokun-charcoal font-bold text-lg rounded-xl hover:bg-yellow-500 active:scale-95 transition shadow-2xl shadow-black/20">

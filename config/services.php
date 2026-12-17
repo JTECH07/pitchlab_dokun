@@ -42,6 +42,14 @@ return [
         'webhook_secret' => env('FEDAPAY_WEBHOOK_SECRET', ''),
     ],
 
+    'kkiapay' => [
+        'public_key'     => env('KKIAPAY_PUBLIC_KEY', ''),
+        'private_key'    => env('KKIAPAY_PRIVATE_KEY', ''),
+        'secret_key'     => env('KKIAPAY_SECRET_KEY', ''),
+        'webhook_secret' => env('KKIAPAY_WEBHOOK_SECRET', ''),
+        'environment'    => env('KKIAPAY_ENV', 'sandbox'), // 'sandbox' ou 'live'
+    ],
+
     'gemini' => [
         'api_key' => env('GEMINI_API_KEY', ''),
         'model'   => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),

@@ -60,7 +60,7 @@
                 <h2 class="serif text-2xl text-[#064E3B] mb-3">5. Partage des données</h2>
                 <p>Nous ne vendons pas vos données. Elles peuvent être transmises à des prestataires techniques strictement nécessaires au service :</p>
                 <ul class="list-disc pl-6 space-y-2 mt-2">
-                    <li><strong>FedaPay</strong> pour le traitement des paiements en ligne ;</li>
+                    <li><strong>KKiaPay</strong> et <strong>FedaPay</strong> pour le traitement des paiements en ligne ;</li>
                     <li><strong>Brevo</strong> pour l'envoi des e-mails transactionnels ;</li>
                     <li><strong>Render</strong> et notre prestataire de stockage objet pour l'hébergement ;</li>
                     <li><strong>WhatsApp</strong> lorsque vous choisissez de contacter un artisan par ce canal ;</li>

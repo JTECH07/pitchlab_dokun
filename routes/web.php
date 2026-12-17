@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
 use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KkiapayController;
 use App\Http\Controllers\LearnController;
 use App\Http\Controllers\MapController;
 use App\Http\Controllers\VisitorController;
@@ -174,6 +175,16 @@ Route::post('/api/fedapay/webhook', [PaymentController::class, 'webhook'])
 
 // ── Callback FedaPay (redirection depuis la page de paiement)
 Route::get('/payment/callback', [PaymentController::class, 'callback'])->name('payment.callback');
+
+// ── KKiaPay : checkout local, callback et webhook
+Route::get('/paiement/kkiapay/callback', [KkiapayController::class, 'callback'])
+    ->middleware('throttle:30,1')
+    ->name('kkiapay.callback');
+Route::get('/paiement/kkiapay/{reference}', [KkiapayController::class, 'checkout'])
+    ->name('kkiapay.checkout');
+Route::post('/api/kkiapay/webhook', [KkiapayController::class, 'webhook'])
+    ->name('kkiapay.webhook')
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 
 /*
 |--------------------------------------------------------------------------

@@ -138,6 +138,17 @@ services:
       # Secret de l'endpoint webhook (Workbench → Webhooks).
       - key: FEDAPAY_WEBHOOK_SECRET
         sync: false
+      # ── Paiement KKiaPay (optionnel) ──────────────────────────────
+      - key: KKIAPAY_PUBLIC_KEY
+        sync: false
+      - key: KKIAPAY_PRIVATE_KEY
+        sync: false
+      - key: KKIAPAY_SECRET_KEY
+        sync: false
+      - key: KKIAPAY_WEBHOOK_SECRET
+        sync: false
+      - key: KKIAPAY_ENV
+        value: sandbox
       # ── IA / WhatsApp (optionnels) ─────────────────────────────────
       - key: GEMINI_API_KEY
         sync: false

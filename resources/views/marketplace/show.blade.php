@@ -62,7 +62,7 @@
                     <a href="{{ route('marketplace.index') }}" class="border border-black/10 px-6 py-3.5 rounded-xl font-bold text-sm hover:bg-white transition">Retour au marché</a>
                 </div>
 
-                <p class="text-xs text-dokun-charcoal/50 mt-5">Paiement sécurisé par FedaPay (Mobile Money / carte bancaire). Livraison organisée avec l'artisan.</p>
+                <p class="text-xs text-dokun-charcoal/50 mt-5">Paiement sécurisé par notre passerelle partenaire (Mobile Money / carte bancaire). Livraison organisée avec l'artisan.</p>
             </div>
         </div>
 

@@ -160,15 +160,26 @@ class MarketplaceController extends Controller
 
     public function paymentCallback(Request $request, PaymentManager $payments, MarketplaceService $marketplace)
     {
-        $transactionId = $request->query('id');
+        $transactionId = (string) $request->query('id', '');
 
-        if (! $transactionId) {
+        if ($transactionId === '') {
             return redirect()->route('marketplace.index')
                 ->with('error', 'Paramètre de transaction manquant.');
         }
 
+        $order = Order::where('fedapay_transaction_id', $transactionId)->first();
+
+        if (! $order) {
+            Log::warning('Marketplace payment callback: order not found', ['transaction' => $transactionId]);
+
+            return redirect()->route('marketplace.index')
+                ->with('error', 'Commande introuvable pour cette transaction : ' . $transactionId);
+        }
+
+        $gatewayName = $order->payment_gateway ?: (string) config('dokun.payment_gateway', 'fedapay');
+
         try {
-            $result = $payments->gateway()->retrievePayment((string) $transactionId);
+            $result = $payments->gateway($gatewayName)->retrievePayment($transactionId);
             $status = $result['status'];
         } catch (\Throwable $e) {
             Log::error('Marketplace payment callback error', [
@@ -180,17 +191,8 @@ class MarketplaceController extends Controller
                 ->with('error', 'Vérification du paiement impossible. Référence : ' . $transactionId);
         }
 
-        $order = Order::where('fedapay_transaction_id', (string) $transactionId)->first();
-
-        if (! $order) {
-            Log::warning('Marketplace payment callback: order not found', ['transaction' => $transactionId]);
-
-            return redirect()->route('marketplace.index')
-                ->with('error', 'Commande introuvable pour cette transaction : ' . $transactionId);
-        }
-
         if ($status === 'approved') {
-            $order = $marketplace->settlePaidOrder((string) $transactionId, $order);
+            $order = $marketplace->settlePaidOrder($transactionId, $order);
 
             return redirect()
                 ->route('marketplace.order', $order->public_token)
@@ -198,7 +200,7 @@ class MarketplaceController extends Controller
         }
 
         if (in_array($status, ['declined', 'canceled'], true)) {
-            $marketplace->markOrderFailed((string) $transactionId);
+            $marketplace->markOrderFailed($transactionId);
 
             return redirect()
                 ->route('marketplace.order', $order->public_token)
