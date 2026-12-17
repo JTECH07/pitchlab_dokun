@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class VoiceTest extends TestCase
@@ -36,6 +37,76 @@ class VoiceTest extends TestCase
 
         $this->assertDatabaseHas('dokun_audio_archives', [
             'artisan_id' => $artisan->id, 'title' => 'Ma poterie', 'status' => 'pending',
+        ]);
+    }
+
+    public function test_owner_upload_transcribes_audio_with_gemini(): void
+    {
+        config(['services.gemini.api_key' => 'test-gemini-key']);
+        $user = User::factory()->create(['role' => 'artisan']);
+        $artisan = $this->makeArtisan($user);
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::sequence()
+                ->push(['candidates' => [['content' => ['parts' => [['text' => 'Mi nɔ wa zɛn ɖò xwé mɛ.']]]]]], 200)
+                ->push(['candidates' => [['content' => ['parts' => [['text' => 'Je fabrique des canaris à la maison.']]]]]], 200)
+                ->push(['candidates' => [['content' => ['parts' => [['text' => 'I make clay pots at home.']]]]]], 200),
+        ]);
+
+        $file = UploadedFile::fake()->createWithContent('voice.webm', str_repeat('a', 1000))->mimeType('audio/webm');
+
+        $this->actingAs($user)->post(route('artisan-space.voice.upload', $artisan), [
+            'audio' => $file,
+            'title' => 'Ma voix',
+            'language' => 'fon',
+            'duration_seconds' => 42,
+        ])->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('transcription', 'Mi nɔ wa zɛn ɖò xwé mɛ.')
+            ->assertJsonPath('translation', 'Je fabrique des canaris à la maison.')
+            ->assertJsonPath('translation_en', 'I make clay pots at home.');
+
+        $this->assertDatabaseHas('dokun_audio_archives', [
+            'artisan_id' => $artisan->id,
+            'transcription' => 'Mi nɔ wa zɛn ɖò xwé mɛ.',
+            'translation_fr' => 'Je fabrique des canaris à la maison.',
+            'translation_en' => 'I make clay pots at home.',
+            'duration_seconds' => 42,
+        ]);
+
+        Http::assertSent(function ($request) {
+            $parts = $request->data()['contents'][0]['parts'] ?? [];
+
+            return isset($parts[0]['inline_data']['data'])
+                && $parts[0]['inline_data']['data'] !== ''
+                && str_contains($parts[1]['text'] ?? '', 'Transcris fidèlement');
+        });
+    }
+
+    public function test_transcription_failure_keeps_archive_with_warning(): void
+    {
+        config(['services.gemini.api_key' => 'test-gemini-key']);
+        $user = User::factory()->create(['role' => 'artisan']);
+        $artisan = $this->makeArtisan($user);
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response(['error' => 'boom'], 500),
+        ]);
+
+        $file = UploadedFile::fake()->createWithContent('voice.webm', str_repeat('a', 1000))->mimeType('audio/webm');
+
+        $this->actingAs($user)->post(route('artisan-space.voice.upload', $artisan), [
+            'audio' => $file,
+            'language' => 'fon',
+        ])->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('transcription', '')
+            ->assertJsonPath('warning', "La transcription automatique a échoué. L'archive est enregistrée et pourra être transcrite manuellement.");
+
+        $this->assertDatabaseHas('dokun_audio_archives', [
+            'artisan_id' => $artisan->id,
+            'transcription' => null,
+            'status' => 'pending',
         ]);
     }
 

@@ -281,28 +281,38 @@ JSON UNIQUE: {'local': '...', 'translated': '...'}";
         );
 
         $request->validate([
-            'audio'    => 'required|file|mimes:webm,mp3,wav,ogg,m4a|max:30720',
+            'audio'    => 'required|file|mimetypes:audio/webm,video/webm,audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/ogg,application/ogg,audio/mp4,audio/m4a,audio/x-m4a|max:15360',
             'title'    => 'nullable|string|max:120',
             'language' => 'nullable|string|max:20',
+            'duration_seconds' => 'nullable|integer|min:0|max:7200',
         ]);
 
-        $path  = MediaStorage::store($request->file('audio'), 'archives/voice');
+        $file = $request->file('audio');
+        $path  = MediaStorage::store($file, 'archives/voice');
         $title = $request->input('title', 'Archive vocale');
         $lang  = $request->input('language', 'fon');
 
         $craftName     = $artisan->category?->name ?? 'artisanat';
         $artisanName   = $artisan->first_name;
-        $transcription = $this->transcribeWithGemini($artisanName, $craftName, $lang);
-        $translation   = $this->translateWithGemini($transcription, $lang, 'fr');
+        $audioBytes    = (string) file_get_contents($file->getRealPath());
+        $mimeType      = $file->getMimeType() ?: 'audio/webm';
+
+        $transcription = $this->transcribeAudioWithGemini($audioBytes, $mimeType, $artisanName, $craftName, $lang);
+        $translationFr = $transcription !== '' ? $this->translateWithGemini($transcription, $lang, 'fr') : '';
+        $translationEn = $transcription !== '' ? $this->translateWithGemini($transcription, $lang, 'en') : '';
+        $warning       = $transcription === '' && !empty(config('services.gemini.api_key'))
+            ? "La transcription automatique a échoué. L'archive est enregistrée et pourra être transcrite manuellement."
+            : null;
 
         DB::table('dokun_audio_archives')->insert([
             'artisan_id'       => $artisan->id,
             'audio_path'       => $path,
             'language'         => $lang,
             'title'            => $title,
-            'transcription'    => $transcription,
-            'translation_fr'   => $translation,
-            'duration_seconds' => 0,
+            'transcription'    => $transcription !== '' ? $transcription : null,
+            'translation_fr'   => $translationFr !== '' ? $translationFr : null,
+            'translation_en'   => $translationEn !== '' ? $translationEn : null,
+            'duration_seconds' => (int) $request->input('duration_seconds', 0),
             'status'           => 'pending',
             'created_at'       => now(),
             'updated_at'       => now(),
@@ -315,8 +325,10 @@ JSON UNIQUE: {'local': '...', 'translated': '...'}";
             'archive_id'    => $insertedId,
             'audio_url'     => media_url($path),
             'transcription' => $transcription,
-            'translation'   => $translation,
+            'translation'   => $translationFr,
+            'translation_en'=> $translationEn,
             'title'         => $title,
+            'warning'       => $warning,
         ]);
     }
 
@@ -450,16 +462,66 @@ JSON UNIQUE: {'local': '...', 'translated': '...'}";
         return '';
     }
 
-    private function transcribeWithGemini(string $artisanName, string $craftName, string $lang): string
+    private function transcribeAudioWithGemini(string $audioBytes, string $mimeType, string $artisanName, string $craftName, string $lang): string
     {
-        $fallback = "Eyi wɛ nyi {$craftName} tɔn kɔkɔzɔ. Mǐ nɔ wà nù elɔ gbɔn ayiɖeɖayǐ mǐtɔn lɛ gɔ́n...";
+        $apiKey = config('services.gemini.api_key');
+        if (!$apiKey || $audioBytes === '') {
+            return '';
+        }
 
-        $prompt = "Génère une courte transcription réaliste (3-4 phrases) en langue Fon/Gun du Bénin, "
-            . "comme si l'artisan {$artisanName} parlait de son métier de {$craftName}. "
-            . "Utilise des expressions Fon/Gun authentiques. Retourne uniquement le texte en Fon/Gun.";
+        $langLabels = [
+            'fon' => 'Fon/Gun (Bénin)',
+            'gun' => 'Gun (Bénin)',
+            'yoruba' => 'Yoruba',
+            'fr' => 'français',
+            'en' => 'anglais',
+        ];
+        $langLabel = $langLabels[$lang] ?? $lang;
 
-        $result = $this->callGemini($prompt);
-        return $result ?: $fallback;
+        $model = config('services.gemini.model', 'gemini-3.5-flash-lite');
+        $prompt = "Transcris fidèlement cet enregistrement audio en {$langLabel}. "
+            . "L'extrait est une archive vocale de l'artisan {$artisanName} ({$craftName}). "
+            . "Retourne uniquement la transcription dans la langue parlée, sans traduction, sans commentaire ni guillemets. "
+            . "Si l'audio est inaudible ou vide, réponds par une chaîne vide.";
+
+        try {
+            $res = Http::withHeaders(['Content-Type' => 'application/json'])
+                ->timeout(90)
+                ->post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}",
+                    [
+                        'contents' => [[
+                            'role' => 'user',
+                            'parts' => [
+                                [
+                                    'inline_data' => [
+                                        'mime_type' => $mimeType,
+                                        'data' => base64_encode($audioBytes),
+                                    ],
+                                ],
+                                ['text' => $prompt],
+                            ],
+                        ]],
+                        'generationConfig' => [
+                            'temperature' => 0.1,
+                            'maxOutputTokens' => 1200,
+                        ],
+                    ]
+                );
+
+            if (!$res->successful()) {
+                Log::warning('Gemini Voice transcription HTTP error', [
+                    'status' => $res->status(),
+                    'body' => substr($res->body(), 0, 500),
+                ]);
+                return '';
+            }
+
+            return trim((string) ($res->json('candidates.0.content.parts.0.text') ?? ''));
+        } catch (\Throwable $e) {
+            Log::error('Gemini Voice transcription error', ['error' => $e->getMessage()]);
+            return '';
+        }
     }
 
     private function translateWithGemini(string $text, string $sourceLang, string $targetLang): string

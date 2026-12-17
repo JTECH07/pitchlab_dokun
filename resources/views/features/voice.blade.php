@@ -295,6 +295,7 @@ document.addEventListener('DOMContentLoaded', function () {
  const fd = new FormData();
  fd.append('audio', blob, 'voice.webm');
  fd.append('language', 'fon');
+ fd.append('duration_seconds', voiceSeconds || 0);
 
  fetch(@json(route('artisan-space.voice.upload', $artisan->id)), {
  method: 'POST',

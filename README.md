@@ -78,7 +78,7 @@ numprocs=2
 | `FEDAPAY_SECRET_KEY` | Clé secrète FedaPay |
 | `FEDAPAY_WEBHOOK_SECRET` | Secret de l'endpoint webhook (Workbench → Webhooks) |
 | `FEDAPAY_ENV` | `sandbox` ou `live` |
-| `GEMINI_API_KEY` | Bridge vocabulaire / traduction IA (fallback si vide) |
+| `GEMINI_API_KEY` | Bridge, Voice (transcription audio), assistant IA et traduction (fallback si vide) |
 | `GEMINI_MODEL` | Modèle Gemini utilisé (ex. `gemini-2.5-flash` si le modèle par défaut n'existe plus) |
 | `WHATSAPP_API_TOKEN` | Notifications WhatsApp Cloud API (optionnel) |
 | `DOKUN_COMMISSION_*` | Taux de commission réservation/marketplace/partenaire |
@@ -113,6 +113,10 @@ L'assistant est disponible sur `/assistant` (membres connectés). Le flux est : 
 - Les réponses factuelles (prix, artisans, événements, glossaire) proviennent uniquement de la base ; en l'absence de source vérifiée, l'assistant répond « Je ne dispose pas d'une information vérifiée sur ce point. »
 - `createReservation` ne crée qu'un brouillon en cache (20 min) ; la réservation n'est enregistrée qu'après clic de confirmation (endpoint `features.assistant.confirm-booking`).
 - Conversations persistées dans `ai_conversations`.
+
+### ƉƆKUN Voice
+
+Les archives vocales des artisans (fichiers audio ≤ 15 Mo) sont transcrites par Gemini à partir du contenu audio réel, puis traduites en français et en anglais. En cas d'échec de transcription, l'archive est conservée et pourra être transcrite manuellement depuis l'administration.
 
 ### Production : base de données Render
 
