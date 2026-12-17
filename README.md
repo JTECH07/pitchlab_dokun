@@ -8,7 +8,7 @@
 - Détenteurs de savoir-faire : espace « Mon atelier » pour traiter leurs propres demandes de réservation.
 - Administrateurs : gestion des artisans, catégories, savoir-faire et réservations. Les routes `/admin` sont protégées par rôle.
 
-Le paiement à l’atelier est immédiatement utilisable. L’option Mobile Money enregistre une pré-demande et attend la confirmation de l’artisan : une transaction réelle nécessite les identifiants et l’intégration d’un prestataire de paiement béninois.
+Les réservations d’expériences passent par FedaPay (Mobile Money). Le paiement est vérifié côté serveur, la réservation est créée après approbation, puis l’artisan reçoit un email avec un billet QR. Une transaction réelle nécessite les clés FedaPay et un webhook correctement configuré.
 
 ## Installation
 
@@ -65,7 +65,29 @@ numprocs=2
 
 | Variable | Rôle |
 |----------|------|
-| `QUEUE_CONNECTION=database` | File d'attente des emails |
-| `MAIL_*` (Brevo SMTP) | Envoi des emails |
-| `FEDAPAY_*` | Paiement mobile money (primary gateway) |
-| `GEMINI_API_KEY` | Bridge vocabulaire / traduction IA (les réponses de secours sont utilisées si vide) |
+| `APP_KEY` | Clé de chiffrement Laravel, à générer une fois et à conserver |
+| `APP_URL` | URL publique (ex. `https://dokun.onrender.com`) |
+| `APP_LOCALE=fr` | Langue par défaut de l'interface |
+| `QUEUE_CONNECTION=database` | File d'attente des emails et notifications |
+| `MAIL_MAILER=smtp` | En production, remplacer `log` par SMTP (Brevo) |
+| `MAIL_SCHEME` | `null` pour STARTTLS (port 587) ou `smtps` (port 465) |
+| `MAIL_FROM_ADDRESS` | Expéditeur vérifié chez Brevo |
+| `MEDIA_DISK` | `public` en local, `s3` pour S3/R2/B2 en production |
+| `AWS_*` | Identifiants et configuration du stockage S3/R2/B2 |
+| `FEDAPAY_SECRET_KEY` | Clé secrète FedaPay |
+| `FEDAPAY_WEBHOOK_SECRET` | Secret de l'endpoint webhook (Workbench → Webhooks) |
+| `FEDAPAY_ENV` | `sandbox` ou `live` |
+| `GEMINI_API_KEY` | Bridge vocabulaire / traduction IA (fallback si vide) |
+| `GEMINI_MODEL` | Modèle Gemini utilisé (ex. `gemini-2.5-flash` si le modèle par défaut n'existe plus) |
+| `WHATSAPP_API_TOKEN` | Notifications WhatsApp Cloud API (optionnel) |
+| `DOKUN_COMMISSION_*` | Taux de commission réservation/marketplace |
+
+### Production : stockage et emails
+
+Sur Render, `MEDIA_DISK=public` est **éphémère** : les photos, archives vocales et moments sont perdus à chaque redéploiement. Configurer un bucket S3/R2/B2 et passer `MEDIA_DISK=s3`.
+
+Le webhook FedaPay doit être déclaré sur `https://<domaine>/api/fedapay/webhook` et son secret doit être renseigné dans `FEDAPAY_WEBHOOK_SECRET`. Sans ce secret, le webhook est rejeté en production.
+
+### Production : base de données Render
+
+La base PostgreSQL gratuite Render expire après 30 jours. Pour un lancement réel, prévoir une base payante ou un PostgreSQL managé avec sauvegardes.

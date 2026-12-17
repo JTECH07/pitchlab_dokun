@@ -222,11 +222,13 @@ JSON UNIQUE: {'local': '...', 'translated': '...'}";
                 ],
             ];
 
+            $model = config('services.gemini.model', 'gemini-3.5-flash-lite');
+
             $res = Http::withHeaders(['Content-Type' => 'application/json'])
                 ->timeout(60)
                 ->retry(2, 2000)
                 ->post(
-                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={$apiKey}",
+                    "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}",
                     $payload
                 );
 
@@ -428,12 +430,13 @@ JSON UNIQUE: {'local': '...', 'translated': '...'}";
         if (!$apiKey) return '';
 
         $contents = $history ?? [['role' => 'user', 'parts' => [['text' => $prompt]]]];
+        $model    = config('services.gemini.model', 'gemini-3.5-flash-lite');
 
         try {
             $res = Http::withHeaders(['Content-Type' => 'application/json'])
                 ->timeout(20)
                 ->post(
-                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={$apiKey}",
+                    "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}",
                     ['contents' => $contents]
                 );
 

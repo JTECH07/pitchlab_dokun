@@ -27,6 +27,12 @@ services:
         sync: false
       - key: APP_NAME
         value: "ƉƆKUN"
+      - key: APP_LOCALE
+        value: fr
+      - key: APP_FALLBACK_LOCALE
+        value: fr
+      - key: APP_FAKER_LOCALE
+        value: fr_FR
       - key: CONTACT_EMAIL
         value: contact@dokun.bj
       # Compte admin : renseigner ces deux secrets dans le dashboard Render.
@@ -86,6 +92,63 @@ services:
         value: database
       - key: FILESYSTEM_DISK
         value: local
-      # Optional secrets to add later in the Render dashboard:
-      # FEDAPAY_PUBLIC_KEY, FEDAPAY_SECRET_KEY, FEDAPAY_ENV,
-      # GEMINI_API_KEY, MAIL_*, APP_NAME
+      # ── Email (Brevo SMTP) ─────────────────────────────────────────
+      # Renseigner MAIL_USERNAME et MAIL_PASSWORD dans le dashboard Render.
+      - key: MAIL_MAILER
+        value: smtp
+      - key: MAIL_HOST
+        value: smtp-relay.brevo.com
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        value: contact@dokun.bj
+      - key: MAIL_FROM_NAME
+        value: "ƉƆKUN"
+      # ── Stockage persistant (S3 / R2 / B2) ─────────────────────────
+      # Passer MEDIA_DISK à "s3" après avoir renseigné ces variables.
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_DEFAULT_REGION
+        sync: false
+      - key: AWS_BUCKET
+        sync: false
+      - key: AWS_URL
+        sync: false
+      - key: AWS_ENDPOINT
+        sync: false
+      - key: AWS_USE_PATH_STYLE_ENDPOINT
+        value: "false"
+      - key: AWS_VISIBILITY
+        value: public
+      # ── Paiement FedaPay ───────────────────────────────────────────
+      - key: FEDAPAY_PUBLIC_KEY
+        sync: false
+      - key: FEDAPAY_SECRET_KEY
+        sync: false
+      - key: FEDAPAY_ENV
+        value: sandbox
+      # Secret de l'endpoint webhook (Workbench → Webhooks).
+      - key: FEDAPAY_WEBHOOK_SECRET
+        sync: false
+      # ── IA / WhatsApp (optionnels) ─────────────────────────────────
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: WHATSAPP_API_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      # ── Modèle économique ──────────────────────────────────────────
+      - key: DOKUN_COMMISSION_RESERVATION
+        value: "0.10"
+      - key: DOKUN_COMMISSION_MARKETPLACE
+        value: "0.05"
+      - key: DOKUN_MIN_SERVICE_FEE
+        value: "500"
