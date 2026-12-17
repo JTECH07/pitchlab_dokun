@@ -29,6 +29,9 @@ return [
     // (Amazon S3, Cloudflare R2, Backblaze B2, ...).
     'media_disk' => env('MEDIA_DISK', 'public'),
 
+    // Passerelle de paiement active : fedapay (kkiapay sera ajouté).
+    'payment_gateway' => env('PAYMENT_GATEWAY', 'fedapay'),
+
     // Comptes de démonstration / administration.
     'seed_demo_data' => (bool) env('SEED_DEMO_DATA', true),
     'demo_password' => env('DEMO_PASSWORD'),

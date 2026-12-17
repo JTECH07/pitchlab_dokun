@@ -33,6 +33,11 @@ class Artisan extends Model
         return $this->hasMany(Experience::class);
     }
 
+    public function products()
+    {
+        return $this->hasMany(Product::class);
+    }
+
     public function reservations()
     {
         return $this->hasMany(ReservationRequest::class);

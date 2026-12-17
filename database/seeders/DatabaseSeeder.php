@@ -6,6 +6,7 @@ use App\Models\Artisan;
 use App\Models\Category;
 use App\Models\Experience;
 use App\Models\Media;
+use App\Models\Product;
 use App\Models\Review;
 use App\Models\SavoirFaire;
 use App\Models\User;
@@ -512,6 +513,108 @@ class DatabaseSeeder extends Seeder
                     'language' => 'Français',
                     'image_path' => $exp['image_path'],
                     'is_published' => true,
+                ]
+            );
+        }
+
+        // ─── Produits du marché ───────────────────────────────────
+        $productsData = [
+            [
+                'artisan_email' => 'artisan1@dokun.bj',
+                'name' => 'Canari en terre cuite modelé main',
+                'category' => 'Poterie',
+                'price' => 12000,
+                'stock' => 12,
+                'image_path' => 'images/poterie_en_action.png',
+                'description' => 'Canari traditionnel en argile locale, modelé au colombin et cuit au four à bois. Pièce unique idéale pour conserver l\'eau fraîche ou décorer un intérieur.',
+                'is_featured' => true,
+            ],
+            [
+                'artisan_email' => 'artisan2@dokun.bj',
+                'name' => 'Panier en raphia tressé',
+                'category' => 'Vannerie',
+                'price' => 8500,
+                'stock' => 20,
+                'image_path' => 'images/vannerie.jpg',
+                'description' => 'Panier souple et résistant, tressé à la main en raphia naturel teinté. Parfait pour le marché, la plage ou comme rangement décoratif.',
+                'is_featured' => false,
+            ],
+            [
+                'artisan_email' => 'artisan3@dokun.bj',
+                'name' => 'Masque Gèlèdè sculpté',
+                'category' => 'Sculpture',
+                'price' => 45000,
+                'stock' => 4,
+                'image_path' => 'images/reel_marche_arts.png',
+                'description' => 'Masque Gèlèdè sculpté dans du bois tendre et patiné à la main selon la tradition yoruba-nago. Une pièce de collection chargée de symboles.',
+                'is_featured' => true,
+            ],
+            [
+                'artisan_email' => 'artisan4@dokun.bj',
+                'name' => 'Bande de tissu Kanvo tissé',
+                'category' => 'Tissus',
+                'price' => 15000,
+                'stock' => 8,
+                'image_path' => 'images/tisserand.jpg',
+                'description' => 'Bande de Kanvo tissée sur métier traditionnel, motifs géométriques dorés et verts. Idéale pour confectionner un boubou ou un sac unique.',
+                'is_featured' => false,
+            ],
+            [
+                'artisan_email' => 'artisan5@dokun.bj',
+                'name' => 'Service de bols en céramique (x4)',
+                'category' => 'Poterie',
+                'price' => 18000,
+                'stock' => 6,
+                'image_path' => 'images/d3.jpeg',
+                'description' => 'Quatre bols émaillés aux tons naturels, tournés et cuits à l\'atelier. Résistants au lave-vaisselle et parfaits pour les repas du quotidien.',
+                'is_featured' => true,
+            ],
+            [
+                'artisan_email' => 'artisan6@dokun.bj',
+                'name' => 'Pagne teint à l\'indigo naturel',
+                'category' => 'Tissus',
+                'price' => 22000,
+                'stock' => 10,
+                'image_path' => 'images/d2.jpeg',
+                'description' => 'Pagne en coton teint à l\'indigo naturel selon la technique de la cuve, avec des motifs obtenus par réserves nouées. Couleurs profondes uniques.',
+                'is_featured' => false,
+            ],
+            [
+                'artisan_email' => 'artisan7@dokun.bj',
+                'name' => 'Parure de bijoux perlés',
+                'category' => 'Bijoux',
+                'price' => 9500,
+                'stock' => 15,
+                'image_path' => 'images/d1.jpeg',
+                'description' => 'Collier et boucles d\'oreilles en perles de verre recyclé et laiton, assemblés à la main. Une parure colorée pour toutes les occasions.',
+                'is_featured' => false,
+            ],
+            [
+                'artisan_email' => 'artisan8@dokun.bj',
+                'name' => 'Tam-tam en bois sculpté',
+                'category' => 'Instruments',
+                'price' => 32000,
+                'stock' => 3,
+                'image_path' => 'images/tam-tam.jpg',
+                'description' => 'Tam-tam taillé dans un tronc de bois local et tendu de peau naturelle. Son chaud et profond, accordé à la main par l\'artisan.',
+                'is_featured' => false,
+            ],
+        ];
+
+        foreach ($productsData as $pd) {
+            $artisan = $artisans[$pd['artisan_email']];
+
+            Product::firstOrCreate(
+                ['artisan_id' => $artisan->id, 'name' => $pd['name']],
+                [
+                    'slug' => Str::slug($pd['name']),
+                    'description' => $pd['description'],
+                    'category' => $pd['category'],
+                    'price' => $pd['price'],
+                    'stock' => $pd['stock'],
+                    'image_path' => $pd['image_path'],
+                    'is_available' => true,
+                    'is_featured' => $pd['is_featured'],
                 ]
             );
         }

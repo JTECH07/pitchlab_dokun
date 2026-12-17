@@ -127,6 +127,8 @@ services:
       - key: AWS_VISIBILITY
         value: public
       # ── Paiement FedaPay ───────────────────────────────────────────
+      - key: PAYMENT_GATEWAY
+        value: fedapay
       - key: FEDAPAY_PUBLIC_KEY
         sync: false
       - key: FEDAPAY_SECRET_KEY

@@ -6,6 +6,7 @@ use App\Models\Artisan;
 use App\Models\Experience;
 use App\Models\PendingPayment;
 use App\Models\ReservationRequest;
+use App\Services\MarketplaceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -259,7 +260,11 @@ class PaymentController extends Controller
         }
 
         if ($eventName === 'transaction.approved') {
-            $this->settleApprovedPayment((string) $transactionId);
+            $order = app(MarketplaceService::class)->settlePaidOrder((string) $transactionId);
+
+            if (! $order) {
+                $this->settleApprovedPayment((string) $transactionId);
+            }
         }
 
         if ($eventName === 'transaction.declined' || $eventName === 'transaction.canceled') {
@@ -267,6 +272,7 @@ class PaymentController extends Controller
                 ->update(['payment_status' => 'failed']);
             PendingPayment::where('fedapay_transaction_id', (string) $transactionId)
                 ->update(['status' => 'failed']);
+            app(MarketplaceService::class)->markOrderFailed((string) $transactionId);
         }
 
         return response()->json(['received' => true], 200);

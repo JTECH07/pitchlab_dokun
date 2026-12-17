@@ -8,8 +8,13 @@ use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\Admin\ReservationAdminController;
 use App\Http\Controllers\Admin\SavoirFaireAdminController;
 use App\Http\Controllers\Admin\QuartierAdminController;
+use App\Http\Controllers\Admin\ProductAdminController;
+use App\Http\Controllers\Admin\OrderAdminController;
+use App\Http\Controllers\Admin\PayoutAdminController;
+use App\Http\Controllers\ArtisanProductController;
 use App\Http\Controllers\ArtisanPublicController;
 use App\Http\Controllers\ArtisanSpaceController;
+use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
@@ -70,6 +75,20 @@ Route::get('/artisans/{id}', [ArtisanPublicController::class, 'show'])->name('ar
 Route::get('/savoir-faire',        [SavoirFairePublicController::class, 'index'])->name('savoir-faire.index');
 Route::get('/savoir-faire/{slug}', [SavoirFairePublicController::class, 'show'])->name('savoir-faire.show');
 Route::get('/experiences',         [ExperienceController::class, 'index'])->name('experiences.index');
+
+// ─── ƉƆKUN Marketplace ────────────────────────────────────────
+Route::prefix('marche')->name('marketplace.')->group(function () {
+    Route::get('/', [MarketplaceController::class, 'index'])->name('index');
+    Route::get('/paiement/callback', [MarketplaceController::class, 'paymentCallback'])->name('payment.callback');
+    Route::get('/commandes/{token}', [MarketplaceController::class, 'order'])->name('order');
+    Route::post('/commandes/{token}/payer', [MarketplaceController::class, 'pay'])
+        ->middleware('throttle:10,1')->name('pay');
+    Route::get('/{product:slug}/commander', [MarketplaceController::class, 'checkout'])->name('checkout');
+    Route::post('/{product:slug}/commander', [MarketplaceController::class, 'store'])
+        ->middleware('throttle:10,1')->name('store');
+    Route::get('/{product:slug}', [MarketplaceController::class, 'show'])->name('show');
+});
+
 Route::get('/moments',         [MomentController::class, 'index'])->name('moments.index');
 Route::get('/moments/{share_token}', [MomentController::class, 'show'])->name('moments.show');
 Route::get('/carte',               [MapController::class, 'index'])->name('carte');
@@ -205,6 +224,19 @@ Route::middleware(['auth', 'role:artisan'])->prefix('mon-atelier')->name('artisa
 
     // Réservation — JSON API (AJAX)
     Route::patch('/reservations/{reservation}/status-json', [ArtisanSpaceController::class, 'updateReservationStatus'])->name('reservations.status-json');
+
+    // Boutique marketplace
+    Route::prefix('boutique')->name('products.')->group(function () {
+        Route::get('/', [ArtisanProductController::class, 'index'])->name('index');
+        Route::get('/creer', [ArtisanProductController::class, 'create'])->name('create');
+        Route::post('/', [ArtisanProductController::class, 'store'])->name('store');
+        Route::get('/{product}/modifier', [ArtisanProductController::class, 'edit'])->name('edit');
+        Route::put('/{product}', [ArtisanProductController::class, 'update'])->name('update');
+        Route::delete('/{product}', [ArtisanProductController::class, 'destroy'])->name('destroy');
+        Route::patch('/{product}/toggle', [ArtisanProductController::class, 'toggle'])->name('toggle');
+    });
+    Route::get('/commandes', [ArtisanProductController::class, 'orders'])->name('orders');
+    Route::patch('/commandes/lignes/{item}', [ArtisanProductController::class, 'updateOrderItem'])->name('orders.item');
 });
 
 /*
@@ -264,6 +296,17 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Profil artisan — modération
     Route::patch('/artisans/{artisan}/approve-profile', [ArtisanAdminController::class, 'approveProfile'])->name('artisans.approve-profile');
     Route::patch('/artisans/{artisan}/reject-profile', [ArtisanAdminController::class, 'rejectProfile'])->name('artisans.reject-profile');
+
+    // Marketplace — produits, commandes, reversements
+    Route::get('/products', [ProductAdminController::class, 'index'])->name('products.index');
+    Route::patch('/products/{product}/toggle', [ProductAdminController::class, 'toggle'])->name('products.toggle');
+    Route::patch('/products/{product}/featured', [ProductAdminController::class, 'toggleFeatured'])->name('products.featured');
+    Route::delete('/products/{product}', [ProductAdminController::class, 'destroy'])->name('products.destroy');
+    Route::get('/orders', [OrderAdminController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderAdminController::class, 'show'])->name('orders.show');
+    Route::patch('/orders/{order}/status', [OrderAdminController::class, 'updateStatus'])->name('orders.status');
+    Route::get('/payouts', [PayoutAdminController::class, 'index'])->name('payouts.index');
+    Route::patch('/payouts/{payout}/status', [PayoutAdminController::class, 'updateStatus'])->name('payouts.status');
 });
 
 /*

@@ -34,6 +34,8 @@
  <div class="relative mt-6 flex gap-3">
  <a href="{{ route('artisans.show', $artisan) }}" class="bg-white text-dokun-green px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-white/90 transition">Voir ma fiche publique</a>
  <a href="{{ route('artisan-space.edit-profile') }}" class="border border-white/30 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10 transition">Modifier mon profil</a>
+ <a href="{{ route('artisan-space.products.index') }}" class="bg-dokun-gold text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-amber-600 transition">Ma boutique</a>
+ <a href="{{ route('artisan-space.orders') }}" class="border border-white/30 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10 transition">Commandes</a>
  </div>
  </section>
 

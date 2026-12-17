@@ -74,6 +74,7 @@ numprocs=2
 | `MAIL_FROM_ADDRESS` | Expéditeur vérifié chez Brevo |
 | `MEDIA_DISK` | `public` en local, `s3` pour S3/R2/B2 en production |
 | `AWS_*` | Identifiants et configuration du stockage S3/R2/B2 |
+| `PAYMENT_GATEWAY` | Passerelle active (`fedapay` par défaut ; abstraction prête pour KKiaPay) |
 | `FEDAPAY_SECRET_KEY` | Clé secrète FedaPay |
 | `FEDAPAY_WEBHOOK_SECRET` | Secret de l'endpoint webhook (Workbench → Webhooks) |
 | `FEDAPAY_ENV` | `sandbox` ou `live` |
@@ -87,6 +88,14 @@ numprocs=2
 Sur Render, `MEDIA_DISK=public` est **éphémère** : les photos, archives vocales et moments sont perdus à chaque redéploiement. Configurer un bucket S3/R2/B2 et passer `MEDIA_DISK=s3`.
 
 Le webhook FedaPay doit être déclaré sur `https://<domaine>/api/fedapay/webhook` et son secret doit être renseigné dans `FEDAPAY_WEBHOOK_SECRET`. Sans ce secret, le webhook est rejeté en production.
+
+### Marketplace ƉƆKUN
+
+Le marché public est disponible sur `/marche`. Les artisans gèrent leur boutique depuis `/mon-atelier/boutique` et leurs commandes depuis `/mon-atelier/commandes`. L'administration suit les produits, commandes et reversements dans `/admin/products`, `/admin/orders` et `/admin/payouts`.
+
+- Commission marketplace : `DOKUN_COMMISSION_MARKETPLACE` (5 % par défaut), calculée par ligne et figée dans la commande.
+- Un reversement artisan est créé au paiement confirmé (callback ou webhook), jamais dupliqué.
+- Les produits démo sont créés par `DatabaseSeeder` ; les images de boutique sont stockées via `MEDIA_DISK` (`products/`).
 
 ### Production : base de données Render
 
