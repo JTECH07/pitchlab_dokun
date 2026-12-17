@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ProductAdminController;
 use App\Http\Controllers\Admin\OrderAdminController;
 use App\Http\Controllers\Admin\PayoutAdminController;
 use App\Http\Controllers\Admin\EventAdminController;
+use App\Http\Controllers\Admin\StoryAdminController;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\ArtisanProductController;
 use App\Http\Controllers\ArtisanPublicController;
@@ -33,6 +34,7 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\StoryController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\MomentController;
 use App\Http\Controllers\SavoirFairePublicController;
@@ -103,6 +105,13 @@ Route::post('/evenements/{event:slug}/inscription', [EventController::class, 're
 
 Route::get('/moments',         [MomentController::class, 'index'])->name('moments.index');
 Route::get('/moments/{share_token}', [MomentController::class, 'show'])->name('moments.show');
+
+// ─── ƉƆKUN Stories (BD interactives) ──────────────────────────
+Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');
+Route::get('/stories/{story:slug}', [StoryController::class, 'show'])->name('stories.show');
+Route::post('/stories/{story}/complete', [StoryController::class, 'complete'])
+    ->middleware('auth')
+    ->name('stories.complete');
 Route::get('/carte',               [MapController::class, 'index'])->name('carte');
 
 // ─── ƉƆKUN Learn ─────────────────────────────────────────────
@@ -354,6 +363,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/events/{event}/status', [EventAdminController::class, 'updateStatus'])->name('events.status');
     Route::patch('/events/{event}/featured', [EventAdminController::class, 'toggleFeatured'])->name('events.featured');
     Route::delete('/events/{event}', [EventAdminController::class, 'destroy'])->name('events.destroy');
+
+    Route::get('/stories', [StoryAdminController::class, 'index'])->name('stories.index');
+    Route::get('/stories/create', [StoryAdminController::class, 'create'])->name('stories.create');
+    Route::post('/stories', [StoryAdminController::class, 'store'])->name('stories.store');
+    Route::get('/stories/{story}/edit', [StoryAdminController::class, 'edit'])->name('stories.edit');
+    Route::put('/stories/{story}', [StoryAdminController::class, 'update'])->name('stories.update');
+    Route::patch('/stories/{story}/publish', [StoryAdminController::class, 'togglePublished'])->name('stories.publish');
+    Route::delete('/stories/{story}', [StoryAdminController::class, 'destroy'])->name('stories.destroy');
 });
 
 /*
