@@ -683,6 +683,15 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        // ─── Stories (BD interactives) ────────────────────────────
+        if (config('dokun.seed_demo_data', true)) {
+            try {
+                $this->call(StorySeeder::class);
+            } catch (\Throwable $e) {
+                $this->command->warn('StorySeeder skipped: ' . $e->getMessage());
+            }
+        }
+
         // ─── Données de test complètes (touristes, réservations, moments, etc.) ──
         if (config('dokun.seed_demo_data', true)) {
             try {
