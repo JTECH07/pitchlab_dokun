@@ -11,10 +11,14 @@ use App\Http\Controllers\Admin\QuartierAdminController;
 use App\Http\Controllers\Admin\ProductAdminController;
 use App\Http\Controllers\Admin\OrderAdminController;
 use App\Http\Controllers\Admin\PayoutAdminController;
+use App\Http\Controllers\Admin\EventAdminController;
 use App\Http\Controllers\ArtisanProductController;
 use App\Http\Controllers\ArtisanPublicController;
 use App\Http\Controllers\ArtisanSpaceController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\MarketplaceController;
+use App\Http\Controllers\PartnerDashboardController;
+use App\Http\Controllers\PartnerEventController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
@@ -88,6 +92,12 @@ Route::prefix('marche')->name('marketplace.')->group(function () {
         ->middleware('throttle:10,1')->name('store');
     Route::get('/{product:slug}', [MarketplaceController::class, 'show'])->name('show');
 });
+
+// ─── Événements culturels & touristiques ───────────────────────
+Route::get('/evenements', [EventController::class, 'index'])->name('events.index');
+Route::get('/evenements/{event:slug}', [EventController::class, 'show'])->name('events.show');
+Route::post('/evenements/{event:slug}/inscription', [EventController::class, 'register'])
+    ->middleware('throttle:10,1')->name('events.register');
 
 Route::get('/moments',         [MomentController::class, 'index'])->name('moments.index');
 Route::get('/moments/{share_token}', [MomentController::class, 'show'])->name('moments.show');
@@ -241,6 +251,25 @@ Route::middleware(['auth', 'role:artisan'])->prefix('mon-atelier')->name('artisa
 
 /*
 |--------------------------------------------------------------------------
+| Espace Partenaire (guides, hôtels, agences, institutions, chercheurs)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:partner,guide,institution,researcher'])
+    ->prefix('partenaire')->name('partner.')->group(function () {
+        Route::get('/', [PartnerDashboardController::class, 'index'])->name('dashboard');
+        Route::patch('/profil', [PartnerDashboardController::class, 'updateProfile'])->name('profile.update');
+
+        Route::get('/evenements', [PartnerEventController::class, 'index'])->name('events.index');
+        Route::get('/evenements/creer', [PartnerEventController::class, 'create'])->name('events.create');
+        Route::post('/evenements', [PartnerEventController::class, 'store'])->name('events.store');
+        Route::get('/evenements/{event}/modifier', [PartnerEventController::class, 'edit'])->name('events.edit');
+        Route::put('/evenements/{event}', [PartnerEventController::class, 'update'])->name('events.update');
+        Route::delete('/evenements/{event}', [PartnerEventController::class, 'destroy'])->name('events.destroy');
+        Route::get('/evenements/{event}/inscriptions', [PartnerEventController::class, 'registrations'])->name('events.registrations');
+    });
+
+/*
+|--------------------------------------------------------------------------
 | Admin (role: admin)
 |--------------------------------------------------------------------------
 */
@@ -307,6 +336,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/orders/{order}/status', [OrderAdminController::class, 'updateStatus'])->name('orders.status');
     Route::get('/payouts', [PayoutAdminController::class, 'index'])->name('payouts.index');
     Route::patch('/payouts/{payout}/status', [PayoutAdminController::class, 'updateStatus'])->name('payouts.status');
+
+    // Événements — modération
+    Route::get('/events', [EventAdminController::class, 'index'])->name('events.index');
+    Route::patch('/events/{event}/status', [EventAdminController::class, 'updateStatus'])->name('events.status');
+    Route::patch('/events/{event}/featured', [EventAdminController::class, 'toggleFeatured'])->name('events.featured');
+    Route::delete('/events/{event}', [EventAdminController::class, 'destroy'])->name('events.destroy');
 });
 
 /*

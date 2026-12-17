@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Artisan;
 use App\Models\Experience;
+use App\Models\PartnerProfile;
 use App\Models\PendingPayment;
 use App\Models\ReservationRequest;
 use App\Services\MarketplaceService;
@@ -73,6 +74,21 @@ class PaymentController extends Controller
         $reference   = 'DKN-' . strtoupper(Str::random(8));
         $expPrice    = $experience ? (float) $experience->price * $validated['guests_count'] : 0;
 
+        $partner = null;
+        if ($request->filled('ref')) {
+            $partner = PartnerProfile::where('referral_code', strtoupper((string) $request->input('ref')))
+                ->where('is_active', true)
+                ->first();
+        } elseif (session('partner_ref_id')) {
+            $partner = PartnerProfile::whereKey(session('partner_ref_id'))
+                ->where('is_active', true)
+                ->first();
+        }
+
+        $partnerCommission = $partner
+            ? round($expPrice * (float) $partner->commission_rate, 2)
+            : 0;
+
         // ── Paiement 100% en ligne via FedaPay ──────────────────────────
         // Montant total = prix expérience + commission ƉƆKUN (10%, min 500 XOF)
         $serviceFee  = self::calculateServiceFee($expPrice);
@@ -84,6 +100,8 @@ class PaymentController extends Controller
         $reservationData = [
             'artisan_id'     => $artisan->id,
             'user_id'        => $request->user()?->id,
+            'partner_id'     => $partner?->id,
+            'referral_code'  => $partner?->referral_code,
             'experience_id'  => $experience?->id,
             'visitor_name'   => $validated['visitor_name'],
             'visitor_phone'  => $validated['visitor_phone'],
@@ -93,6 +111,7 @@ class PaymentController extends Controller
             'experience_type'=> $experience?->title ?? 'Visite libre',
             'total_amount'   => $totalAmount,
             'service_fee'    => $serviceFee,
+            'partner_commission' => $partnerCommission,
             'currency'       => 'XOF',
             'payment_method' => 'mobile_money',
             'message'        => $validated['message'] ?? null,

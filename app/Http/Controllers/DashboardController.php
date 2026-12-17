@@ -12,6 +12,10 @@ class DashboardController extends Controller
             return redirect()->route('artisan-space.index');
         }
 
+        if (in_array($request->user()->role, ['guide', 'partner', 'institution', 'researcher'], true)) {
+            return redirect()->route('partner.dashboard');
+        }
+
         if ($request->user()->role !== 'admin') {
             $reservations = \App\Models\ReservationRequest::where('user_id', $request->user()->id)->latest()->get();
             return view('dashboard', ['mode' => 'visitor', 'reservations' => $reservations]);

@@ -7,6 +7,7 @@ use App\Models\Artisan;
 use App\Models\ArtisanApplication;
 use App\Models\ArtisanFavorite;
 use App\Models\Badge;
+use App\Models\Event;
 use App\Models\Experience;
 use App\Models\LearnCourse;
 use App\Models\LearnLesson;
@@ -14,6 +15,7 @@ use App\Models\LearnProgress;
 use App\Models\LoyaltyEvent;
 use App\Models\LoyaltySummary;
 use App\Models\Moment;
+use App\Models\PartnerProfile;
 use App\Models\ReservationRequest;
 use App\Models\Review;
 use App\Models\User;
@@ -167,6 +169,83 @@ class TestDataSeeder extends Seeder
                 'status' => 'rejected',
                 'admin_notes' => 'Partenariat non pertinent pour le moment.',
                 'reviewed_at' => now()->subDays(3),
+            ]
+        );
+
+        // ═══════════════════════════════════════════════════════════
+        // PARTENAIRES & ÉVÉNEMENTS
+        // ═══════════════════════════════════════════════════════════
+        $partnerUser = User::firstOrCreate(
+            ['email' => 'partenaire@dokun.bj'],
+            ['name' => 'Hôtel du Lac', 'password' => $password, 'role' => 'partner', 'email_verified_at' => now()]
+        );
+
+        PartnerProfile::firstOrCreate(
+            ['user_id' => $partnerUser->id],
+            [
+                'type' => 'hotel',
+                'organization_name' => 'Hôtel du Lac',
+                'description' => 'Établissement hôtelier partenaire à Porto-Novo, proposant à ses clients des expériences artisanales authentiques.',
+                'phone' => '+229 97 12 34 56',
+                'city' => 'Porto-Novo',
+                'website' => 'https://hotel-du-lac.example',
+                'referral_code' => PartnerProfile::generateReferralCode(),
+                'commission_rate' => (float) config('dokun.commission_partner_rate', 0.05),
+                'is_active' => true,
+            ]
+        );
+
+        PartnerProfile::firstOrCreate(
+            ['user_id' => $institutionUser->id],
+            [
+                'type' => 'institution',
+                'organization_name' => 'Fondation HOZO',
+                'description' => 'Institution culturelle partenaire pour la valorisation du patrimoine béninois.',
+                'phone' => '+229 95 44 55 66',
+                'city' => 'Porto-Novo',
+                'referral_code' => PartnerProfile::generateReferralCode(),
+                'commission_rate' => (float) config('dokun.commission_partner_rate', 0.05),
+                'is_active' => true,
+            ]
+        );
+
+        Event::firstOrCreate(
+            ['slug' => 'festival-des-masques-gelede'],
+            [
+                'user_id' => $partnerUser->id,
+                'title' => 'Festival des Masques Gèlèdè',
+                'description' => 'Une journée de découverte des masques Gèlèdè : exposition, démonstration de sculpture, contes et musique traditionnelle avec les artisans du quartier.',
+                'category' => 'Festival',
+                'location_name' => 'Place des Arts',
+                'city' => 'Porto-Novo',
+                'address' => 'Place des Arts, quartier Djradjè',
+                'start_at' => now()->addDays(25)->setTime(10, 0),
+                'end_at' => now()->addDays(25)->setTime(19, 0),
+                'price' => 2000,
+                'capacity' => 150,
+                'image_path' => 'images/reel_marche_arts.png',
+                'status' => 'published',
+                'is_featured' => true,
+            ]
+        );
+
+        Event::firstOrCreate(
+            ['slug' => 'atelier-poterie-famille'],
+            [
+                'user_id' => $institutionUser->id,
+                'title' => 'Atelier poterie en famille',
+                'description' => 'Initiation ludique au modelage de l\'argile pour petits et grands, encadrée par un maître potier. Chaque participant repart avec sa création.',
+                'category' => 'Atelier',
+                'location_name' => 'Maison de la Culture',
+                'city' => 'Porto-Novo',
+                'address' => 'Avenue de la Marina, Porto-Novo',
+                'start_at' => now()->addDays(12)->setTime(15, 0),
+                'end_at' => now()->addDays(12)->setTime(17, 30),
+                'price' => 0,
+                'capacity' => 24,
+                'image_path' => 'images/poterie_en_action.png',
+                'status' => 'published',
+                'is_featured' => false,
             ]
         );
 
@@ -562,22 +641,22 @@ class TestDataSeeder extends Seeder
             // Jean : 2 badges
             $jean = $touristes['jean.touriste@email.com'] ?? User::where('email', 'jean.touriste@email.com')->first();
             if ($jean && $badges->count() >= 2) {
-                $jean->badges()->attach($badges->first()->id, ['earned_at' => now()->subDays(10)]);
-                $jean->badges()->attach($badges->skip(1)->first()->id, ['earned_at' => now()->subDays(5)]);
+                $jean->badges()->syncWithoutDetaching([$badges->first()->id => ['earned_at' => now()->subDays(10)]]);
+                $jean->badges()->syncWithoutDetaching([$badges->skip(1)->first()->id => ['earned_at' => now()->subDays(5)]]);
             }
 
             // Marie : 3 badges
             $marie = $touristes['marie.visiteur@email.com'] ?? User::where('email', 'marie.visiteur@email.com')->first();
             if ($marie && $badges->count() >= 3) {
-                $marie->badges()->attach($badges->first()->id, ['earned_at' => now()->subDays(20)]);
-                $marie->badges()->attach($badges->skip(1)->first()->id, ['earned_at' => now()->subDays(12)]);
-                $marie->badges()->attach($badges->skip(2)->first()->id, ['earned_at' => now()->subDays(3)]);
+                $marie->badges()->syncWithoutDetaching([$badges->first()->id => ['earned_at' => now()->subDays(20)]]);
+                $marie->badges()->syncWithoutDetaching([$badges->skip(1)->first()->id => ['earned_at' => now()->subDays(12)]]);
+                $marie->badges()->syncWithoutDetaching([$badges->skip(2)->first()->id => ['earned_at' => now()->subDays(3)]]);
             }
 
             // Paul : 1 badge
             $paul = $touristes['paul.explorer@email.com'] ?? User::where('email', 'paul.explorer@email.com')->first();
             if ($paul && $badges->isNotEmpty()) {
-                $paul->badges()->attach($badges->first()->id, ['earned_at' => now()->subDays(8)]);
+                $paul->badges()->syncWithoutDetaching([$badges->first()->id => ['earned_at' => now()->subDays(8)]]);
             }
         }
 

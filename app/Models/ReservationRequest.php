@@ -9,9 +9,10 @@ class ReservationRequest extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'artisan_id', 'experience_id', 'user_id', 'visitor_name', 'visitor_phone', 'visitor_email',
+        'artisan_id', 'experience_id', 'user_id', 'partner_id', 'referral_code',
+        'visitor_name', 'visitor_phone', 'visitor_email',
         'requested_date', 'guests_count', 'experience_type', 'message', 'status', 'total_amount',
-        'service_fee', 'currency', 'payment_method', 'payment_status', 'reference',
+        'service_fee', 'partner_commission', 'currency', 'payment_method', 'payment_status', 'reference',
         'fedapay_transaction_id', 'qr_code_token',
     ];
 
@@ -31,4 +32,5 @@ class ReservationRequest extends Model
 
     public function experience() { return $this->belongsTo(Experience::class); }
     public function user() { return $this->belongsTo(User::class); }
+    public function partner() { return $this->belongsTo(PartnerProfile::class, 'partner_id'); }
 }

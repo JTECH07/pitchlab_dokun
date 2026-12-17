@@ -81,7 +81,7 @@ numprocs=2
 | `GEMINI_API_KEY` | Bridge vocabulaire / traduction IA (fallback si vide) |
 | `GEMINI_MODEL` | Modèle Gemini utilisé (ex. `gemini-2.5-flash` si le modèle par défaut n'existe plus) |
 | `WHATSAPP_API_TOKEN` | Notifications WhatsApp Cloud API (optionnel) |
-| `DOKUN_COMMISSION_*` | Taux de commission réservation/marketplace |
+| `DOKUN_COMMISSION_*` | Taux de commission réservation/marketplace/partenaire |
 
 ### Production : stockage et emails
 
@@ -96,6 +96,14 @@ Le marché public est disponible sur `/marche`. Les artisans gèrent leur boutiq
 - Commission marketplace : `DOKUN_COMMISSION_MARKETPLACE` (5 % par défaut), calculée par ligne et figée dans la commande.
 - Un reversement artisan est créé au paiement confirmé (callback ou webhook), jamais dupliqué.
 - Les produits démo sont créés par `DatabaseSeeder` ; les images de boutique sont stockées via `MEDIA_DISK` (`products/`).
+
+### Espace partenaire & événements
+
+Les comptes `guide`, `partner`, `institution` et `researcher` disposent d'un tableau de bord partenaire sur `/partenaire` (redirection automatique depuis `/dashboard`) : visites parrainées, clients orientés, réservations payées, commissions et taux de conversion.
+
+- Lien de parrainage : `?ref=CODE` sur les pages publiques ; la visite est enregistrée une fois par session puis rattachée à la réservation au paiement (`partner_id`, `referral_code`, `partner_commission`).
+- Taux de commission partenaire : `DOKUN_COMMISSION_PARTNER` (5 % par défaut).
+- Événements : gestion par les partenaires sur `/partenaire/evenements`, modération admin sur `/admin/events`, pages publiques `/evenements` et inscription en ligne avec contrôle de capacité.
 
 ### Production : base de données Render
 

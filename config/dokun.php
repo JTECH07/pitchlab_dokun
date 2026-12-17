@@ -22,6 +22,10 @@ return [
     // Commission sur les ventes marketplace (fraction décimale).
     'commission_marketplace_rate' => (float) env('DOKUN_COMMISSION_MARKETPLACE', 0.05),
 
+    // Commission reversée aux partenaires (guides, hôtels, agences) sur les
+    // réservations générées via leur code de parrainage.
+    'commission_partner_rate' => (float) env('DOKUN_COMMISSION_PARTNER', 0.05),
+
     // Frais de service minimum sur une réservation (XOF).
     'min_service_fee' => (int) env('DOKUN_MIN_SERVICE_FEE', 500),
 

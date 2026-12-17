@@ -15,7 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
-        $middleware->web(append: [\App\Http\Middleware\SetCurrency::class, \App\Http\Middleware\SetLocale::class]);
+        $middleware->web(append: [
+            \App\Http\Middleware\SetCurrency::class,
+            \App\Http\Middleware\SetLocale::class,
+            \App\Http\Middleware\CapturePartnerReferral::class,
+        ]);
 
         // Faire confiance au proxy Render/Cloudflare pour détecter HTTPS
         $middleware->trustProxies(at: '*');

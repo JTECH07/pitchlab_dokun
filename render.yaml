@@ -152,5 +152,7 @@ services:
         value: "0.10"
       - key: DOKUN_COMMISSION_MARKETPLACE
         value: "0.05"
+      - key: DOKUN_COMMISSION_PARTNER
+        value: "0.05"
       - key: DOKUN_MIN_SERVICE_FEE
         value: "500"
