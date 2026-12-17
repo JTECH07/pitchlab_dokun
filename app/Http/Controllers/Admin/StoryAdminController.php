@@ -44,12 +44,15 @@ class StoryAdminController extends Controller
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['published_at'] = $validated['is_published'] ? now() : null;
 
+        // Valider les scènes (dont la cohérence du quiz) avant toute écriture.
+        $normalized = $this->normalizeScenes($scenes);
+
         if ($request->hasFile('cover')) {
             $validated['cover_image_path'] = MediaStorage::store($request->file('cover'), 'stories/covers');
         }
 
         $story = Story::create($validated);
-        $this->syncScenes($story, $this->normalizeScenes($scenes), []);
+        $this->syncScenes($story, $normalized, []);
 
         return redirect()->route('admin.stories.index')->with('success', 'Histoire créée avec succès.');
     }
@@ -78,6 +81,9 @@ class StoryAdminController extends Controller
             $validated['published_at'] = null;
         }
 
+        // Valider les scènes (dont la cohérence du quiz) avant toute écriture.
+        $normalized = $this->normalizeScenes($scenes, $story);
+
         if ($request->hasFile('cover')) {
             if ($story->cover_image_path && str_starts_with($story->cover_image_path, 'stories/')) {
                 MediaStorage::delete($story->cover_image_path);
@@ -90,8 +96,6 @@ class StoryAdminController extends Controller
         $oldImages = $story->scenes()->pluck('image_path')->filter()->all();
         $oldAudios = $story->scenes()->pluck('audio_path')->filter()->all();
         $story->scenes()->delete();
-
-        $normalized = $this->normalizeScenes($scenes, $story);
         $this->syncScenes($story, $normalized, array_merge($oldImages, $oldAudios));
 
         return redirect()->route('admin.stories.index')->with('success', 'Histoire mise à jour.');
