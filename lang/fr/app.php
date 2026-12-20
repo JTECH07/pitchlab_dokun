@@ -753,5 +753,11 @@ return array (
  'stories_book' => 'Réserver',
  'stories_preview' => 'Aperçu — cette histoire n\'est pas encore publiée et n\'est visible que par les administrateurs.',
  'stories_back' => 'Toutes les histoires',
+
+ 'pp_missions' => 'Missions de la semaine',
+ 'pp_mission_week' => 'Semaine du :date — terminez-les avant dimanche pour décrocher les XP bonus.',
+ 'pp_mission_reward' => '+:xp XP',
+ 'pp_mission_done' => 'Terminée',
+ 'pp_no_missions' => 'Aucune mission active cette semaine. Revenez bientôt !',
 );
 
