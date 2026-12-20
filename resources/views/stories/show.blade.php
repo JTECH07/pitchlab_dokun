@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="$story->title . ' — ƉƆKUN Stories'">
 <div class="pt-24 pb-16 bg-dokun-ivory dark:bg-[#17201D]">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
