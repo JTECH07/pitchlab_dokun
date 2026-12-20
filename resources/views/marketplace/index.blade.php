@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Marché ƉƆKUN — Artisanat de Porto-Novo">
 <div class="pt-24 pb-16 bg-dokun-ivory dark:bg-[#17201D]">
     <!-- Hero -->
     <section class="bg-dokun-green text-white">
