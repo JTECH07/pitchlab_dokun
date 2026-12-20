@@ -102,6 +102,9 @@ Route::get('/moments',         [MomentController::class, 'index'])->name('moment
 Route::get('/moments/{share_token}', [MomentController::class, 'show'])->name('moments.show');
 
 // ─── ƉƆKUN Stories (BD interactives) ──────────────────────────
+// ─── Glossaire culturel ƉƆKUN ────────────────────────────────
+Route::get('/glossaire', [\App\Http\Controllers\GlossaryController::class, 'index'])->name('glossary.index');
+
 Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');
 Route::get('/stories/{story:slug}', [StoryController::class, 'show'])->name('stories.show');
 Route::post('/stories/{story}/complete', [StoryController::class, 'complete'])
@@ -366,6 +369,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/stories/{story}', [StoryAdminController::class, 'update'])->name('stories.update');
     Route::patch('/stories/{story}/publish', [StoryAdminController::class, 'togglePublished'])->name('stories.publish');
     Route::delete('/stories/{story}', [StoryAdminController::class, 'destroy'])->name('stories.destroy');
+
+    // Glossaire culturel
+    Route::resource('glossary', \App\Http\Controllers\Admin\GlossaryAdminController::class)->except(['show']);
+    Route::patch('/glossary/{glossary}/toggle', [\App\Http\Controllers\Admin\GlossaryAdminController::class, 'toggleActive'])->name('glossary.toggle');
 });
 
 /*
