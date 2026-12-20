@@ -121,6 +121,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // ─── ƉƆKUN Play (mini-jeu) ────────────────────────────────────
 Route::get('/jouer', [\App\Http\Controllers\PlayController::class, 'index'])->name('play.index');
 Route::post('/jouer/guess', [\App\Http\Controllers\PlayController::class, 'guess'])->name('play.guess');
+Route::post('/jouer/object', [\App\Http\Controllers\PlayController::class, 'object'])->name('play.object');
+Route::post('/jouer/order', [\App\Http\Controllers\PlayController::class, 'order'])->name('play.order');
+Route::post('/jouer/quiz', [\App\Http\Controllers\PlayController::class, 'quiz'])->name('play.quiz');
 
 // ── Candidature artisan (auth + vérifié) ─────────────────────
 Route::middleware(['auth', 'verified'])->prefix('devenir-artisan')->name('artisan.')->group(function () {
