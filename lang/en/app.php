@@ -753,5 +753,11 @@ return array (
  'stories_book' => 'Book',
  'stories_preview' => 'Preview — this story is not published yet and is only visible to administrators.',
  'stories_back' => 'All stories',
+
+ 'pp_missions' => 'Weekly missions',
+ 'pp_mission_week' => 'Week of :date — complete them before Sunday to earn the bonus XP.',
+ 'pp_mission_reward' => '+:xp XP',
+ 'pp_mission_done' => 'Completed',
+ 'pp_no_missions' => 'No active missions this week. Check back soon!',
 );
 
