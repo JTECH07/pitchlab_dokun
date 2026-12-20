@@ -155,7 +155,7 @@
 
  {{-- Apprendre --}}
  <div class="relative" x-data="{open:false}" @mouseenter="open=true" @mouseleave="open=false">
- <button @click="open=!open" class="nav-link flex items-center gap-1.5 px-4 py-2.5 rounded-lg {{ in_array($active,['learn','play','moments','stories'])?'is-active':'' }}">
+ <button @click="open=!open" class="nav-link flex items-center gap-1.5 px-4 py-2.5 rounded-lg {{ in_array($active,['learn','play','moments','stories','glossary'])?'is-active':'' }}">
  {{ __('app.nav_learn') }}
  <svg class="w-3.5 h-3.5 opacity-50 transition-transform" :class="open?'rotate-180':''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
  </button>
@@ -176,6 +176,10 @@
  <a href="{{ route('stories.index') }}" class="flex items-center gap-3 px-4 py-3 text-[15px] text-dokun-charcoal hover:bg-dokun-ivory font-semibold transition">
  <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
  {{ __('app.nav_stories') }}
+ </a>
+ <a href="{{ route('glossary.index') }}" class="flex items-center gap-3 px-4 py-3 text-[15px] text-dokun-charcoal hover:bg-dokun-ivory font-semibold transition">
+ <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+ {{ __('app.nav_glossary') }}
  </a>
  </div>
  </div>
@@ -333,6 +337,10 @@
  <a href="{{ route('stories.index') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ $active==='stories'?'bg-dokun-ivory text-dokun-gold':'' }}">
  <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
  {{ __('app.nav_stories') }}
+ </a>
+ <a href="{{ route('glossary.index') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ $active==='glossary'?'bg-dokun-ivory text-dokun-gold':'' }}">
+ <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+ {{ __('app.nav_glossary') }}
  </a>
  <a href="{{ route('about') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ $active==='about'?'bg-dokun-ivory text-dokun-gold':'' }}">
  <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
