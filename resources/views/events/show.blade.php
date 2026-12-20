@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="$event->title . ' — ƉƆKUN'">
 <div class="pt-24 pb-16 bg-dokun-ivory dark:bg-[#17201D]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         @if(session('success'))
