@@ -17,4 +17,10 @@ echo "🚀 Démarrage du serveur ƉƆKUN sur http://localhost:8000"
 echo "   Appuyez sur Ctrl+C pour arrêter."
 echo ""
 
+# Sans worker, les emails (file database) ne partent jamais en local.
+echo "📬 Démarrage du worker de queue (emails)…"
+php artisan queue:work --sleep=3 --tries=3 &
+QUEUE_PID=$!
+trap 'kill "$QUEUE_PID" 2>/dev/null || true' EXIT
+
 php artisan serve "$@"
