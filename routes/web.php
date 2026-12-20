@@ -376,6 +376,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Glossaire culturel
     Route::resource('glossary', \App\Http\Controllers\Admin\GlossaryAdminController::class)->except(['show']);
     Route::patch('/glossary/{glossary}/toggle', [\App\Http\Controllers\Admin\GlossaryAdminController::class, 'toggleActive'])->name('glossary.toggle');
+
+    // Pilotage & paramètres (commissions)
+    Route::get('/pilotage', [\App\Http\Controllers\Admin\AnalyticsAdminController::class, 'index'])->name('analytics.index');
+    Route::get('/parametres', [\App\Http\Controllers\Admin\SettingsAdminController::class, 'index'])->name('settings.index');
+    Route::put('/parametres', [\App\Http\Controllers\Admin\SettingsAdminController::class, 'update'])->name('settings.update');
+    Route::patch('/parametres', [\App\Http\Controllers\Admin\SettingsAdminController::class, 'update']);
 });
 
 /*
