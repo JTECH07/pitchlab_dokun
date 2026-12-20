@@ -6,6 +6,7 @@ use App\Models\AiConversation;
 use App\Models\Artisan;
 use App\Models\Event;
 use App\Models\Experience;
+use App\Models\GlossaryTerm;
 use App\Models\ReservationRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
@@ -472,11 +473,35 @@ class DokunAssistantService
             ->map(fn ($word) => (array) $word)
             ->all();
 
+        // Glossaire culturel structuré (prononciation + contexte) : même forme.
+        $glossaryTerms = GlossaryTerm::active()
+            ->where(function ($q) use ($term) {
+                $q->whereRaw('LOWER(local_term) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(definition_fr) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(COALESCE(definition_en, \'\')) LIKE ?', [$term]);
+            })
+            ->orderBy('sort_order')
+            ->limit(5)
+            ->get()
+            ->map(fn (GlossaryTerm $entry) => [
+                'local_word' => $entry->local_term,
+                'french_translation' => $entry->definition_fr,
+                'english_translation' => $entry->definition_en,
+                'language' => $entry->language,
+                'context' => $entry->context_fr,
+                'pronunciation' => $entry->pronunciation,
+            ])
+            ->all();
+
         return [
             'query' => $query,
             'artisans' => $artisans,
             'events' => $events,
-            'glossary' => $words,
+            'glossary' => collect($words)->concat($glossaryTerms)
+                ->unique('local_word')
+                ->take(8)
+                ->values()
+                ->all(),
         ];
     }
 
