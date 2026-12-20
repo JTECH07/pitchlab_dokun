@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="$product->name . ' — Marché ƉƆKUN'">
 <div class="pt-24 pb-16 bg-dokun-ivory dark:bg-[#17201D]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <nav class="text-xs font-semibold text-dokun-charcoal/50 mb-6 flex items-center gap-2 flex-wrap">
