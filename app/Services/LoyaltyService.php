@@ -36,6 +36,8 @@ class LoyaltyService
         'play_win'         => 15,
         'moment_shared'    => 30,
         'story_completed'  => 30,
+        // Récompense variable (missions) : attribuée via awardPoints().
+        'mission_completed' => 0,
     ];
 
     public const LEVELS = [
@@ -59,17 +61,35 @@ class LoyaltyService
             return ['points' => 0, 'total' => $this->total($user), 'new_badges' => []];
         }
 
+        $result = $this->awardPoints($user, $code, self::POINTS[$code], $meta);
+
+        // Une action peut débloquer une mission hebdomadaire : vérifier aussitôt.
+        // awardPoints() ne repasse pas par award(), donc pas de récursion.
+        if ($code !== 'mission_completed') {
+            app(MissionService::class)->sync($user);
+            $result['total'] = $this->total($user);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Attribue un nombre de points explicite (missions hebdomadaires…).
+     * @return array{points:int,total:int,new_badges:array}
+     */
+    public function awardPoints($user, string $code, int $points, array $meta = []): array
+    {
         LoyaltyEvent::create([
             'user_id' => $user->id,
             'code'    => $code,
-            'points'  => self::POINTS[$code],
+            'points'  => $points,
             'meta'    => $meta ?: null,
         ]);
 
         $this->touchStreak($user);
 
         return [
-            'points'     => self::POINTS[$code],
+            'points'     => $points,
             'total'      => $this->total($user),
             'new_badges' => $this->evaluateBadges($user),
         ];
