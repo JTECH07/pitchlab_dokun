@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Commander — Marché ƉƆKUN">
 <div class="pt-24 pb-16 bg-dokun-ivory dark:bg-[#17201D]">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <a href="{{ route('marketplace.show', $product) }}" class="text-sm font-bold text-dokun-green hover:underline">&larr; Retour au produit</a>
