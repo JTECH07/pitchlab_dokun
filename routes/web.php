@@ -46,11 +46,6 @@ use App\Http\Controllers\Admin\AdminActorRequestController;
 use App\Http\Controllers\FeatureController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
-
 /*
 |--------------------------------------------------------------------------
 | Routes Publiques (lecture seule)
@@ -79,7 +74,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/learn/{course}/{lesson}',   [LearnController::class, 'play'])->name('learn.play');
 });
 
-Route::get('/artisans/{id}', [ArtisanPublicController::class, 'show'])->name('artisans.show');
+Route::get('/artisans/{id}', [ArtisanPublicController::class, 'show'])->whereNumber('id')->name('artisans.show');
 Route::get('/savoir-faire',        [SavoirFairePublicController::class, 'index'])->name('savoir-faire.index');
 Route::get('/savoir-faire/{slug}', [SavoirFairePublicController::class, 'show'])->name('savoir-faire.show');
 Route::get('/experiences',         [ExperienceController::class, 'index'])->name('experiences.index');
@@ -180,7 +175,7 @@ Route::get('/reservations/{token}', [ReservationController::class, 'showByToken'
 // ── Webhook FedaPay (sans CSRF)
 Route::post('/api/fedapay/webhook', [PaymentController::class, 'webhook'])
     ->name('fedapay.webhook')
-    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class]);
 
 // ── Callback FedaPay (redirection depuis la page de paiement)
 Route::get('/payment/callback', [PaymentController::class, 'callback'])->name('payment.callback');
@@ -193,7 +188,7 @@ Route::get('/paiement/kkiapay/{reference}', [KkiapayController::class, 'checkout
     ->name('kkiapay.checkout');
 Route::post('/api/kkiapay/webhook', [KkiapayController::class, 'webhook'])
     ->name('kkiapay.webhook')
-    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class]);
 
 /*
 |--------------------------------------------------------------------------
@@ -202,8 +197,8 @@ Route::post('/api/kkiapay/webhook', [KkiapayController::class, 'webhook'])
 */
 Route::middleware('auth')->group(function () {
     // Réservation — auth obligatoire
-    Route::get('/artisans/{artisan_id}/reserver', [PaymentController::class, 'showConfirmation'])->name('payment.confirm');
-    Route::post('/artisans/{artisan_id}/pay', [PaymentController::class, 'initiate'])->name('payment.initiate');
+    Route::get('/artisans/{artisan_id}/reserver', [PaymentController::class, 'showConfirmation'])->whereNumber('artisan_id')->name('payment.confirm');
+    Route::post('/artisans/{artisan_id}/pay', [PaymentController::class, 'initiate'])->whereNumber('artisan_id')->name('payment.initiate');
 
     // Scan QR (artisan ou admin)
     Route::match(['get', 'post'], '/reservations/{token}/scan', [ReservationController::class, 'scan'])
