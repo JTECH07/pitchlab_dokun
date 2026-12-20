@@ -125,6 +125,41 @@
  </div>
  </section>
 
+ {{-- Missions hebdomadaires --}}
+ <section class="fade-up">
+ <h2 class="font-serif text-2xl md:text-3xl text-dokun-green mb-2">{{ __('app.pp_missions') }}</h2>
+ <p class="text-sm text-gray-500 mb-6">{{ __('app.pp_mission_week', ['date' => $missionWeekStart->translatedFormat('d F')]) }}</p>
+ @if($missions->isEmpty())
+ <p class="bg-white/60 border border-gray-100 rounded-2xl p-8 text-center text-gray-500">{{ __('app.pp_no_missions') }}</p>
+ @else
+ <div class="grid md:grid-cols-2 gap-4">
+ @foreach($missions as $row)
+ @php $pct = $row['target'] > 0 ? min(100, round($row['progress'] / $row['target'] * 100)) : 0; @endphp
+ <div class="rounded-2xl border p-5 {{ $row['completed'] ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-gray-100' }}">
+ <div class="flex items-start justify-between gap-3">
+ <div>
+ <div class="font-bold {{ $row['completed'] ? 'text-emerald-800' : 'text-dokun-green' }}">{{ $row['mission']->title }}</div>
+ @if($row['mission']->description)
+ <div class="text-xs text-gray-500 mt-0.5">{{ $row['mission']->description }}</div>
+ @endif
+ </div>
+ <span class="flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold {{ $row['completed'] ? 'bg-emerald-500 text-white' : 'bg-dokun-gold/15 text-dokun-gold' }}">
+ {{ $row['completed'] ? __('app.pp_mission_done') : __('app.pp_mission_reward', ['xp' => $row['xp_reward']]) }}
+ </span>
+ </div>
+ <div class="h-2.5 bg-black/5 rounded-full overflow-hidden mt-4">
+ <div class="h-full rounded-full transition-all {{ $row['completed'] ? 'bg-emerald-500' : 'bg-gradient-to-r from-dokun-gold to-dokun-green' }}" style="width:{{ $pct }}%"></div>
+ </div>
+ <div class="flex justify-between mt-2 text-xs font-semibold text-gray-400">
+ <span>{{ $row['progress'] }} / {{ $row['target'] }}</span>
+ <span>{{ $pct }}%</span>
+ </div>
+ </div>
+ @endforeach
+ </div>
+ @endif
+ </section>
+
  {{-- Savoir-faire découverts --}}
  <section class="fade-up">
  <h2 class="font-serif text-2xl md:text-3xl text-dokun-green mb-6"> {{ __('app.pp_discovered') }}</h2>
