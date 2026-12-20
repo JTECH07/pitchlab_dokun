@@ -97,6 +97,10 @@ class VisitorController extends Controller
             'best_score'   => (int) ($progress->max('best_score') ?? 0),
         ];
 
+        $missionService = app(\App\Services\MissionService::class);
+        $missions = $missionService->progressFor($user);
+        $missionWeekStart = $missionService->weekStart();
+
         $events = \App\Models\LoyaltyEvent::where('user_id', $user->id)
             ->orderByDesc('created_at')->take(12)->get();
 
@@ -106,18 +110,21 @@ class VisitorController extends Controller
             'review_published' => 'Témoignage publié', 'favorite_added' => 'Artisan favori',
             'bridge_chat' => 'Discussion Bridge',
             'story_completed' => 'Histoire terminée',
+            'mission_completed' => 'Mission hebdomadaire terminée',
         ] : [
             'daily_visit' => 'Daily visit', 'lesson_completed' => 'Lesson completed',
             'perfect_quiz' => 'Perfect quiz', 'reservation_made' => 'Reservation confirmed',
             'review_published' => 'Review published', 'favorite_added' => 'Artisan added to favorites',
             'bridge_chat' => 'Bridge chat',
             'story_completed' => 'Story completed',
+            'mission_completed' => 'Weekly mission completed',
         ];
         $eventLabel = fn (string $code) => $labels[$code] ?? ucfirst(str_replace('_', ' ', $code));
 
         return view('visitor.passport', compact(
             'summary', 'totalPoints', 'level', 'nextLevel',
-            'allBadges', 'earnedBadgeIds', 'discovered', 'learnStats', 'events', 'eventLabel'
+            'allBadges', 'earnedBadgeIds', 'discovered', 'learnStats', 'events', 'eventLabel',
+            'missions', 'missionWeekStart'
         ));
     }
 
