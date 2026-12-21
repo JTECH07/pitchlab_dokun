@@ -3,6 +3,16 @@
 @php
  $active = $active ?? '';
  $transparent = $transparent ?? false;
+ // État actif déduit de l'URL réelle (les pages n'ont pas à passer $active).
+ $isExplore = in_array($active, ['savoir-faire', 'artisans', 'carte', 'experiences'], true)
+     || request()->is('savoir-faire', 'savoir-faire/*', 'artisans', 'artisans/*', 'carte', 'experiences');
+ $isLearn = in_array($active, ['learn', 'play', 'moments', 'stories', 'glossary'], true)
+     || request()->is('learn', 'learn/*', 'jouer', 'moments', 'moments/*', 'stories', 'stories/*', 'glossaire');
+ $isMarketplace = $active === 'marketplace' || request()->is('marche', 'marche/*');
+ $isEvents = $active === 'events' || request()->is('evenements', 'evenements/*');
+ $isAssistant = $active === 'assistant' || request()->is('assistant');
+ $isAbout = $active === 'about' || request()->is('a-propos');
+ $isContact = $active === 'contact' || request()->is('contact');
 @endphp
 <style>
  [x-cloak]{display:none !important;}
@@ -13,6 +23,7 @@
  #navbar .nav-link::after{content:'';position:absolute;left:50%;bottom:-3px;width:0;height:2px;background:#C99424;transform:translateX(-50%);transition:width .3s ease;border-radius:2px}
  #navbar .nav-link:hover::after,#navbar .nav-link.is-active::after{width:100%}
  #navbar .nav-link.is-active{color:#064E3B;opacity:1}
+ #navbar .nav-link:focus-visible,#navbar .nav-pill:focus-visible,#navbar a:focus-visible{outline:2px solid #C99424;outline-offset:2px;border-radius:8px}
  #navbar.nav-overlay{background:transparent;border-color:transparent}
  #navbar.nav-overlay .nav-link{color:#fff;opacity:.88}
  #navbar.nav-overlay .nav-link:hover{color:#fff;opacity:1}
@@ -106,7 +117,7 @@
  (function(){if(window.Alpine)return;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js';s.defer=true;document.head.appendChild(s);})();
 </script>
 <a href="#contenu" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#064E3B] focus:text-white focus:font-bold focus:text-sm">Aller au contenu</a>
-<nav id="navbar" class="fixed w-full z-50 transition-all duration-500 {{ $transparent ? 'nav-overlay' : 'nav-scrolled' }} border-b"
+<nav id="navbar" aria-label="Navigation principale" class="fixed w-full z-50 transition-all duration-500 {{ $transparent ? 'nav-overlay' : 'nav-scrolled' }} border-b"
  x-data="{ mobileOpen:false }">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
  <div class="flex justify-between items-center h-[72px]">
@@ -124,8 +135,8 @@
  <div class="hidden lg:flex items-center gap-1">
 
  {{-- Explorer --}}
- <div class="relative" x-data="{open:false}" @mouseenter="open=true" @mouseleave="open=false">
- <button @click="open=!open" class="nav-link flex items-center gap-1.5 px-4 py-2.5 rounded-lg {{ in_array($active,['savoir-faire','artisans','carte','experiences'])?'is-active':'' }}">
+ <div class="relative" x-data="{open:false}" @mouseenter="open=true" @mouseleave="open=false" @keydown.escape.window="open=false">
+ <button @click="open=!open" aria-haspopup="true" :aria-expanded="open.toString()" class="nav-link flex items-center gap-1.5 px-4 py-2.5 rounded-lg {{ $isExplore?'is-active':'' }}">
  {{ __('app.nav_explore') }}
  <svg class="w-3.5 h-3.5 opacity-50 transition-transform" :class="open?'rotate-180':''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
  </button>
@@ -150,13 +161,13 @@
  </div>
  </div>
 
- <a href="{{ route('marketplace.index') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $active==='marketplace'?'is-active':'' }}">Marché</a>
- <a href="{{ route('events.index') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $active==='events'?'is-active':'' }}">Événements</a>
- <a href="{{ route('assistant.index') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $active==='assistant'?'is-active':'' }}">Assistant IA</a>
+ <a href="{{ route('marketplace.index') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $isMarketplace?'is-active':'' }}">Marché</a>
+ <a href="{{ route('events.index') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $isEvents?'is-active':'' }}">Événements</a>
+ <a href="{{ route('assistant.index') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $isAssistant?'is-active':'' }}">Assistant IA</a>
 
  {{-- Apprendre --}}
- <div class="relative" x-data="{open:false}" @mouseenter="open=true" @mouseleave="open=false">
- <button @click="open=!open" class="nav-link flex items-center gap-1.5 px-4 py-2.5 rounded-lg {{ in_array($active,['learn','play','moments','stories','glossary'])?'is-active':'' }}">
+ <div class="relative" x-data="{open:false}" @mouseenter="open=true" @mouseleave="open=false" @keydown.escape.window="open=false">
+ <button @click="open=!open" aria-haspopup="true" :aria-expanded="open.toString()" class="nav-link flex items-center gap-1.5 px-4 py-2.5 rounded-lg {{ $isLearn?'is-active':'' }}">
  {{ __('app.nav_learn') }}
  <svg class="w-3.5 h-3.5 opacity-50 transition-transform" :class="open?'rotate-180':''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
  </button>
@@ -185,8 +196,8 @@
  </div>
  </div>
 
- <a href="{{ route('about') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $active==='about'?'is-active':'' }}">{{ __('app.nav_about') }}</a>
- <a href="{{ route('contact') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $active==='contact'?'is-active':'' }}">{{ __('app.nav_contact') }}</a>
+ <a href="{{ route('about') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $isAbout?'is-active':'' }}">{{ __('app.nav_about') }}</a>
+ <a href="{{ route('contact') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $isContact?'is-active':'' }}">{{ __('app.nav_contact') }}</a>
  </div>
 
 {{-- Desktop right --}}
@@ -197,7 +208,7 @@
    <svg class="icon-moon w-5 h-5 text-dokun-gold" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
   </button>
  <div class="relative" x-data="{open:false}" @click.away="open=false">
- <button @click="open=!open" class="nav-pill flex items-center gap-1.5 text-sm font-bold px-3.5 py-2.5 rounded-lg border transition">
+ <button @click="open=!open" aria-haspopup="true" :aria-expanded="open.toString()" class="nav-pill flex items-center gap-1.5 text-sm font-bold px-3.5 py-2.5 rounded-lg border transition">
  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
  <span>{{ strtoupper(App::getLocale()) }}</span>
  <svg class="w-3 h-3 opacity-40" :class="open?'rotate-180':''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -215,7 +226,7 @@
  {{-- User --}}
  @auth
  <div class="relative" x-data="{open:false}" @click.away="open=false">
- <button @click="open=!open" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 bg-dokun-green text-white rounded-full hover:bg-dokun-green/90 transition shadow text-sm font-semibold">
+ <button @click="open=!open" aria-haspopup="true" :aria-expanded="open.toString()" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 bg-dokun-green text-white rounded-full hover:bg-dokun-green/90 transition shadow text-sm font-semibold">
  <span class="w-8 h-8 bg-dokun-gold rounded-full flex items-center justify-center text-xs font-bold">{{ substr(Auth::user()->name,0,1) }}</span>
  <span class="hidden xl:inline">{{ __('app.nav_my_space') }}</span>
  <svg class="w-3.5 h-3.5 opacity-60" :class="open?'rotate-180':''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -295,6 +306,7 @@
 
  {{-- Grid nav --}}
  <div class="grid grid-cols-2 gap-2 mb-3">
+ <p class="col-span-2 text-[11px] font-bold uppercase tracking-wider text-dokun-charcoal/40 px-1 pt-1">{{ __('app.nav_explore') }}</p>
  <a href="{{ route('savoir-faire.index') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ $active==='savoir-faire'?'bg-dokun-ivory text-dokun-gold':'' }}">
  <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
  {{ __('app.nav_savoir') }}
@@ -311,6 +323,7 @@
  <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
  {{ __('app.nav_experiences') }}
  </a>
+ <p class="col-span-2 text-[11px] font-bold uppercase tracking-wider text-dokun-charcoal/40 px-1 pt-3">Services</p>
  <a href="{{ route('marketplace.index') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ $active==='marketplace'?'bg-dokun-ivory text-dokun-gold':'' }}">
  <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
  Marché
@@ -323,6 +336,7 @@
  <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 3a6 6 0 00-6 6v4.5A2.25 2.25 0 006 15.75h.75V3h3zM14.25 3v12.75H15a2.25 2.25 0 002.25-2.25V9a6 6 0 00-3-6z"/></svg>
  Assistant IA
  </a>
+ <p class="col-span-2 text-[11px] font-bold uppercase tracking-wider text-dokun-charcoal/40 px-1 pt-3">{{ __('app.nav_learn') }}</p>
  <a href="{{ route('learn.index') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ $active==='learn'?'bg-dokun-ivory text-dokun-gold':'' }}">
  <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
  {{ __('app.nav_learn') }}
