@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 class SavoirFaire extends Model
 {
     protected $guarded = [];
+
+    protected $casts = [
+        'is_featured' => 'boolean',
+    ];
     public function category() { return $this->belongsTo(Category::class); }
     public function artisans() { return $this->belongsToMany(Artisan::class, 'artisan_savoir_faire'); }
 
