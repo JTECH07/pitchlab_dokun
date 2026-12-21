@@ -35,6 +35,17 @@
     @endforeach
 </div>
 
+@if(!empty($cta_clicks))
+<section class="bg-white rounded-2xl border border-black/5 shadow-sm p-6 mb-6">
+    <h2 class="font-serif text-xl text-dokun-green mb-4">Clics CTA de la welcome</h2>
+    <div class="flex flex-wrap gap-2">
+        @foreach($cta_clicks as $click)
+            <span class="px-3 py-1.5 rounded-full bg-dokun-green/5 border border-dokun-green/15 text-sm"><span class="font-mono font-bold text-dokun-green">{{ $click['target'] }}</span> · {{ $click['total'] }}</span>
+        @endforeach
+    </div>
+</section>
+@endif
+
 <div class="grid lg:grid-cols-3 gap-6 mb-6">
     {{-- Réservations par jour --}}
     <section class="lg:col-span-2 bg-white rounded-2xl border border-black/5 shadow-sm p-6">
