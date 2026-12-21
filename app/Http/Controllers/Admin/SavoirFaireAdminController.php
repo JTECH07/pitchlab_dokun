@@ -66,6 +66,15 @@ class SavoirFaireAdminController extends Controller
             ->with('success', "Savoir-Faire '{$validated['name']}' mis à jour !");
     }
 
+    public function toggleFeatured(SavoirFaire $savoirFaire)
+    {
+        $savoirFaire->update(['is_featured' => ! $savoirFaire->is_featured]);
+
+        return back()->with('success', $savoirFaire->is_featured
+            ? "« {$savoirFaire->name} » mis en avant sur la welcome."
+            : "« {$savoirFaire->name} » retiré de la mise en avant.");
+    }
+
     public function destroy(SavoirFaire $savoirFaire)
     {
         $name = $savoirFaire->name;
