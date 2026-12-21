@@ -37,6 +37,13 @@ class HomeSocialTest extends TestCase
             ->assertDontSee('https://www.youtube.com/');
     }
 
+    public function test_video_explanation_section_is_commented_out(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('id="video"', false);
+    }
+
     public function test_configured_network_card_is_displayed(): void
     {
         Config::set('dokun.social_links.facebook', 'https://facebook.com/dokun.bj');
