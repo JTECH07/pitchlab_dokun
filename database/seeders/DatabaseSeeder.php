@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
         Model::unguard();
 
         // Chaque seeder est isolé — un échec ne bloque pas les suivants
-        foreach ([QuartierSeeder::class, LearnContentSeeder::class, BadgeSeeder::class, MissionSeeder::class, GlossarySeeder::class] as $seeder) {
+        foreach ([QuartierSeeder::class, LearnContentSeeder::class, BadgeSeeder::class, MissionSeeder::class, GlossarySeeder::class, NewsSeeder::class] as $seeder) {
             try {
                 $this->call($seeder);
             } catch (\Throwable $e) {
