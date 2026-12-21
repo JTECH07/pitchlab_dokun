@@ -388,7 +388,9 @@
  </div>
 </section>
 
-<!-- VIDÉO EXPLICATIVE -->
+<!-- VIDÉO EXPLICATIVE — COMMENTÉE : vidéos pas encore tournées (public/videos/ vide).
+     Décommenter ce bloc quand les fichiers explication-fr/fon/gun.mp4 seront présents. -->
+{{--
 <section id="video" class="py-24 bg-[#17201D] relative overflow-hidden">
  <div class="absolute inset-0 wax-pattern opacity-25"></div>
  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -444,6 +446,7 @@
  </div>
  </div>
 </section>
+--}}
 
 <!-- ARTISANS -->
 <section id="artisans" class="py-24 bg-[#F8F6F0]">
