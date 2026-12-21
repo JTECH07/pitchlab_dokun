@@ -22,6 +22,14 @@ class AnalyticsSettingsTest extends TestCase
 
     // ─── Commissions réglables ────────────────────────────────────
 
+    public function test_admin_can_open_settings_page(): void
+    {
+        $this->actingAs($this->admin())
+            ->get(route('admin.settings.index'))
+            ->assertOk()
+            ->assertSee('Commission réservations (%)');
+    }
+
     public function test_admin_can_update_commission_rates(): void
     {
         $this->actingAs($this->admin())
