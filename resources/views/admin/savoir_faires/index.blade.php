@@ -39,7 +39,7 @@
  <tbody class="divide-y divide-slate-100 text-sm">
  @foreach($savoirFaires as $sf)
  <tr class="hover:bg-slate-50/80 transition-colors">
- <td class="px-6 py-4 font-bold text-slate-900">{{ $sf->name }}</td>
+ <td class="px-6 py-4 font-bold text-slate-900">{{ $sf->name }} @if($sf->is_featured)<span class="ml-1 px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-bold rounded-full uppercase">À la une</span>@endif</td>
  <td class="px-6 py-4">
  <span class="px-2.5 py-1 bg-amber-50 text-amber-800 font-semibold text-xs rounded-full border border-amber-200/60">
  {{ $sf->category?->name ?: 'Non catégorisé' }}
@@ -49,6 +49,12 @@
  <td class="px-6 py-4 font-bold text-slate-700">{{ $sf->artisans_count }} artisan(s)</td>
  <td class="px-6 py-4 text-right">
  <div class="flex items-center justify-end gap-2">
+ <form action="{{ route('admin.savoir-faires.featured', $sf) }}" method="POST">
+ @csrf @method('PATCH')
+ <button type="submit" title="{{ $sf->is_featured ? 'Retirer de la mise en avant' : 'Mettre en avant sur la welcome' }}" class="p-2 rounded-lg transition-colors {{ $sf->is_featured ? 'text-amber-500 bg-amber-50 hover:bg-amber-100' : 'text-slate-400 hover:text-amber-600 hover:bg-amber-50' }}">
+ <svg class="w-4 h-4" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 01.75.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.05 10.1c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.75-.69l1.519-4.674z"/></svg>
+ </button>
+ </form>
  <a href="{{ route('admin.savoir-faires.edit', $sf) }}" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
  </a>
