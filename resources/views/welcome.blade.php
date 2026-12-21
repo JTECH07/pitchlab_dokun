@@ -67,7 +67,6 @@
  .marquee:hover .marquee__track{animation-play-state:paused;}
  @media (prefers-reduced-motion: reduce){
  .marquee__track,.marquee-left .marquee__track,.marquee-right .marquee__track{animation:none !important;}
- .slide.active img{animation:none !important;}
  .kenburns{animation:none !important;}
  }
  @keyframes marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -199,13 +198,12 @@
  <button onclick="goTo({{ $i }})" aria-label="Slide {{ $i + 1 }}" class="w-2.5 h-2.5 rounded-full transition-all duration-300 {{ $i===0?'bg-[#C99424]':'bg-white/30' }}"></button>
  @endforeach
  </div>
- <button type="button" id="slider-toggle" aria-pressed="false" aria-label="Pause" class="absolute bottom-8 right-6 z-10 w-10 h-10 rounded-full bg-white/10 border border-white/25 text-white text-xs font-bold backdrop-blur hover:bg-white/20 transition">❚❚</button>
 </section>
 
 <script>
  // Slider héros — autonome (la navbar partagée gère elle-même son menu/scroll)
  const slides=document.querySelectorAll('.slide'),dots=document.querySelectorAll('#dots button');
- let cur=0,timer,manualPaused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let cur=0,timer;
  function goTo(i){
  if(!slides.length) return;
  slides[cur].classList.remove('opacity-100','active');slides[cur].classList.add('opacity-0');
@@ -213,20 +211,9 @@
  cur=i;
  slides[cur].classList.remove('opacity-0');slides[cur].classList.add('opacity-100','active');
  dots[cur].classList.remove('bg-white/30');dots[cur].classList.add('bg-[#C99424]');
- startAuto();
+ clearInterval(timer);timer=setInterval(()=>goTo((cur+1)%slides.length),6000);
  }
- function startAuto(){ if(manualPaused) return; clearInterval(timer); timer=setInterval(()=>goTo((cur+1)%slides.length),6000); }
- function stopAuto(){ clearInterval(timer); }
- const toggleBtn=document.getElementById('slider-toggle');
- function syncToggle(){ if(toggleBtn){ toggleBtn.textContent=manualPaused?'▶':'❚❚'; toggleBtn.setAttribute('aria-pressed', manualPaused?'true':'false'); } }
- toggleBtn?.addEventListener('click',()=>{ manualPaused=!manualPaused; syncToggle(); manualPaused?stopAuto():startAuto(); });
- const heroSection=document.getElementById('hero');
- heroSection?.addEventListener('mouseenter',stopAuto);
- heroSection?.addEventListener('mouseleave',startAuto);
- heroSection?.addEventListener('focusin',stopAuto);
- heroSection?.addEventListener('focusout',startAuto);
- syncToggle();
- startAuto();
+ timer=setInterval(()=>goTo((cur+1)%slides.length),6000);
 
 </script>
 
@@ -928,8 +915,6 @@
 
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
 (function () {
  let mapInitialized = false;
@@ -959,17 +944,12 @@
 
  const artisans = @json($mapArtisans ?? []);
 
- // Un marqueur = un artisan (les quartiers servent uniquement au cadrage),
- // regroupés en clusters quand ils se chevauchent.
- const markersLayer = window.L.markerClusterGroup
- ? L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50 })
- : L.featureGroup();
+ // Un marqueur = un artisan (les quartiers servent uniquement au cadrage)
  artisans.forEach(a => {
  if (!a.latitude || !a.longitude) return;
- L.marker([a.latitude, a.longitude], { icon: dropIcon }).addTo(markersLayer)
+ L.marker([a.latitude, a.longitude], { icon: dropIcon }).addTo(homeMap)
  .bindPopup(`<strong style="font-family:'Manrope'">${a.professional_name || (a.first_name + ' ' + a.last_name)}</strong><br><a href="/artisans/${a.id}" style="color:#2563EB;font-size:12px;">{{ __('app.map_view_profile') }}</a>`);
  });
- markersLayer.addTo(homeMap);
  }
  const mapTarget = document.getElementById('home-map');
  if (mapTarget && 'IntersectionObserver' in window) {
