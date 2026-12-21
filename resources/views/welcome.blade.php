@@ -826,17 +826,34 @@
  </div>
 </section>
 
-<!-- RÉSEAUX SOCIAUX -->
-<section class="py-20 bg-[#064E3B] text-white relative overflow-hidden">
+<!-- REJOIGNEZ LA COMMUNAUTÉ : split éditorial — promesse à gauche, cartes réseaux à droite -->
+<section class="py-24 bg-[#064E3B] text-white relative overflow-hidden">
  <div class="absolute inset-0 wax-pattern opacity-30"></div>
- <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
- <h2 class="serif text-3xl md:text-4xl mb-3">{{ __('app.welcome_social_title') }}</h2>
- <p class="text-white/70 mb-8 max-w-2xl mx-auto">{{ __('app.welcome_social_sub') }}</p>
- <div class="flex justify-center">
- @include('partials.social-links', [
- 'linkClass' => 'w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white hover:bg-[#C99424] hover:border-[#C99424] transition-colors',
- 'iconClass' => 'w-5 h-5',
- ])
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+ <div class="grid lg:grid-cols-[1fr_1.25fr] gap-12 lg:gap-16 items-center">
+ <div class="fade-up">
+ <span class="text-[#C99424] text-xs font-bold uppercase tracking-[0.2em]">{{ __('app.welcome_social_badge') }}</span>
+ <h2 class="serif text-4xl md:text-5xl mt-3 mb-4">{{ __('app.welcome_social_title') }}</h2>
+ <p class="text-white/70 text-lg max-w-xl">{{ __('app.welcome_social_sub') }}</p>
+ <div class="h-1 w-20 bg-[#C99424] mt-6"></div>
+ </div>
+ <div class="grid sm:grid-cols-2 gap-4 fade-up">
+ @foreach($socials as $social)
+ <a href="{{ $social['url'] }}"
+ @if($social['external']) target="_blank" rel="noopener noreferrer" @endif
+ aria-label="{{ __('app.welcome_social_'.$social['key']) }}"
+ class="group flex items-center gap-4 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#C99424]/50 rounded-2xl p-5 transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C99424]">
+ <span class="flex-shrink-0 w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white group-hover:bg-[#C99424] group-hover:text-[#17201D] group-hover:scale-105 transition-all duration-300">
+ <x-icon :name="$social['icon']" class="w-6 h-6" />
+ </span>
+ <span class="min-w-0 flex-1">
+ <span class="block font-bold">{{ __('app.welcome_social_'.$social['key']) }}</span>
+ <span class="block text-sm text-white/60 mt-0.5">{{ __('app.welcome_social_'.$social['key'].'_desc') }}</span>
+ </span>
+ <span class="flex-shrink-0 text-white/40 group-hover:text-[#C99424] group-hover:translate-x-0.5 transition-all" aria-hidden="true">→</span>
+ </a>
+ @endforeach
+ </div>
  </div>
  </div>
 </section>
