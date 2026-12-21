@@ -58,7 +58,7 @@
  @endisset
 
  <!-- Page Content -->
- <main>
+ <main id="contenu">
  {{ $slot }}
  </main>
  @include('partials.footer')
