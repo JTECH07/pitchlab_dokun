@@ -15,6 +15,7 @@ use App\Models\ReservationRequest;
 use App\Models\Story;
 use App\Models\StoryProgress;
 use App\Models\User;
+use App\Models\WelcomeClick;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -54,6 +55,14 @@ class AnalyticsService
                 'xp_distributed' => (int) LoyaltyEvent::whereBetween('created_at', [$start, $end])->sum('points'),
             ],
             'daily_reservations' => $this->dailySeries($start, $end),
+            'cta_clicks' => WelcomeClick::whereBetween('created_at', [$start, $end])
+                ->selectRaw('target, COUNT(*) as total')
+                ->groupBy('target')
+                ->orderByDesc('total')
+                ->limit(8)
+                ->get()
+                ->map(fn ($row) => ['target' => $row->target, 'total' => (int) $row->total])
+                ->all(),
             'top_artisans' => $this->topArtisans($start, $end),
             'top_categories' => $this->topCategories($start, $end),
             'by_quartier' => $this->byQuartier($start, $end),
