@@ -45,13 +45,15 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
-        // Remplacez ces entrées par vos partenaires réels (nom, url, logo).
+        // Remplacez ces entrées par vos partenaires réels (nom, url, logo, desc).
+        // 'logo' => '/chemin/vers/logo.svg' affiche le vrai logo (normalisé en zone fixe,
+        // monochrome au repos, couleur au survol) ; null = tuile avec initiales.
         $partners = [
-            ['name' => 'Institutions culturelles', 'initials' => 'IC', 'url' => route('contact'), 'desc' => 'Ministères, musées et centres culturels'],
-            ['name' => 'Offices de tourisme', 'initials' => 'OT', 'url' => route('contact'), 'desc' => 'Promotion du territoire et des visites'],
-            ['name' => 'Universités & recherche', 'initials' => 'UR', 'url' => route('contact'), 'desc' => 'Transmission et recherche sur le patrimoine'],
-            ['name' => 'Médias partenaires', 'initials' => 'MP', 'url' => route('contact'), 'desc' => 'Récits et diffusion de la culture béninoise'],
-            ['name' => 'ONG & fondations', 'initials' => 'OF', 'url' => route('contact'), 'desc' => 'Soutien aux artisans et aux communautés'],
+            ['name' => 'Institutions culturelles', 'initials' => 'IC', 'logo' => null, 'url' => route('contact'), 'desc' => 'Ministères, musées et centres culturels'],
+            ['name' => 'Offices de tourisme', 'initials' => 'OT', 'logo' => null, 'url' => route('contact'), 'desc' => 'Promotion du territoire et des visites'],
+            ['name' => 'Universités & recherche', 'initials' => 'UR', 'logo' => null, 'url' => route('contact'), 'desc' => 'Transmission et recherche sur le patrimoine'],
+            ['name' => 'Médias partenaires', 'initials' => 'MP', 'logo' => null, 'url' => route('contact'), 'desc' => 'Récits et diffusion de la culture béninoise'],
+            ['name' => 'ONG & fondations', 'initials' => 'OF', 'logo' => null, 'url' => route('contact'), 'desc' => 'Soutien aux artisans et aux communautés'],
         ];
 
         // Actualités éditoriales statiques : modifiables directement ici.
