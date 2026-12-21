@@ -720,27 +720,36 @@
  </div>
 </section>
 
-<!-- PARTENAIRES -->
+<!-- PARTENAIRES : split layout — texte à gauche, grille sobre à droite -->
 <section class="py-24 bg-[#F8F6F0] relative overflow-hidden">
  <div class="absolute inset-0 wax-pattern opacity-20"></div>
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
- <div class="text-center mb-14 fade-up">
+ <div class="grid lg:grid-cols-[1fr_1.35fr] gap-12 lg:gap-16 items-center">
+ <div class="fade-up">
  <span class="text-[#C99424] text-xs font-bold uppercase tracking-[0.2em]">{{ __('app.welcome_partners_badge') }}</span>
- <h2 class="serif text-4xl md:text-5xl text-[#064E3B] mt-3 mb-3">{{ __('app.welcome_partners_title') }}</h2>
- <p class="text-[#17201D]/60 text-lg max-w-2xl mx-auto">{{ __('app.welcome_partners_sub') }}</p>
- <div class="h-1 w-20 bg-[#C99424] mx-auto mt-5"></div>
+ <h2 class="serif text-4xl md:text-5xl text-[#064E3B] mt-3 mb-4">{{ __('app.welcome_partners_title') }}</h2>
+ <p class="text-[#17201D]/60 text-lg max-w-xl">{{ __('app.welcome_partners_sub') }}</p>
+ <div class="h-1 w-20 bg-[#C99424] mt-6 mb-8"></div>
+ <a href="{{ route('contact') }}" class="inline-flex items-center gap-2 px-7 py-3 bg-[#064E3B] text-white font-bold rounded-full hover:bg-[#064E3B]/90 hover:-translate-y-0.5 transition shadow-lg shadow-[#064E3B]/20">{{ __('app.welcome_partners_cta') }} →</a>
  </div>
- <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
+ <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 fade-up">
  @foreach($partners as $partner)
- <a href="{{ $partner['url'] }}" class="group bg-white rounded-2xl border border-gray-100 p-6 text-center hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
- <div class="w-16 h-16 mx-auto rounded-2xl bg-[#064E3B] text-[#C99424] serif text-2xl font-bold flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">{{ $partner['initials'] }}</div>
- <h3 class="font-bold text-sm text-[#17201D]">{{ $partner['name'] }}</h3>
- <p class="text-[#17201D]/50 text-xs mt-2 leading-relaxed">{{ $partner['desc'] }}</p>
+ <a href="{{ $partner['url'] }}"
+ @if(str_starts_with($partner['url'], 'http')) target="_blank" rel="noopener noreferrer" @endif
+ aria-label="{{ $partner['name'] }}"
+ class="group block bg-white rounded-2xl border border-gray-100 p-5 text-center hover:shadow-xl hover:-translate-y-1 hover:border-[#C99424]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#064E3B] transition-all duration-300">
+ <div class="h-20 flex items-center justify-center">
+ @if(!empty($partner['logo']))
+ <img src="{{ $partner['logo'] }}" alt="{{ $partner['name'] }}" loading="lazy" class="max-h-12 w-auto max-w-[85%] object-contain grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300">
+ @else
+ <div class="w-14 h-14 rounded-xl bg-slate-100 text-[#17201D]/60 serif text-xl font-bold flex items-center justify-center group-hover:bg-[#064E3B] group-hover:text-[#C99424] group-hover:scale-105 transition-all duration-300" aria-hidden="true">{{ $partner['initials'] }}</div>
+ @endif
+ </div>
+ <h3 class="font-bold text-sm text-[#17201D] group-hover:text-[#064E3B] transition-colors">{{ $partner['name'] }}</h3>
+ <p class="text-[#17201D]/55 text-xs mt-2 leading-relaxed transition-all duration-300 md:opacity-0 md:max-h-0 md:overflow-hidden md:group-hover:opacity-100 md:group-hover:max-h-24 md:group-focus-within:opacity-100 md:group-focus-within:max-h-24">{{ $partner['desc'] }}</p>
  </a>
  @endforeach
  </div>
- <div class="text-center mt-10">
- <a href="{{ route('contact') }}" class="inline-flex items-center gap-2 px-7 py-3 border-2 border-[#064E3B] text-[#064E3B] font-bold rounded-full hover:bg-[#064E3B] hover:text-white transition-colors">{{ __('app.welcome_partners_cta') }} →</a>
  </div>
  </div>
 </section>
