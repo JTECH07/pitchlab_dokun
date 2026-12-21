@@ -52,6 +52,14 @@ class WelcomeImprovementsTest extends TestCase
         $this->assertTrue($sf->fresh()->is_featured);
     }
 
+    public function test_navbar_dropdowns_are_accessible_and_active_state_follows_url(): void
+    {
+        $this->get(route('marketplace.index'))
+            ->assertOk()
+            ->assertSee(':aria-expanded="open.toString()"', false)
+            ->assertSee('is-active', false);
+    }
+
     public function test_welcome_click_tracking_stores_valid_target(): void
     {
         $this->postJson(route('welcome.click'), ['target' => 'hero-1'])
