@@ -105,6 +105,11 @@ Route::get('/moments/{share_token}', [MomentController::class, 'show'])->name('m
 // ─── Glossaire culturel ƉƆKUN ────────────────────────────────
 Route::get('/glossaire', [\App\Http\Controllers\GlossaryController::class, 'index'])->name('glossary.index');
 
+// Suivi first-party des CTA de la welcome (alimente le Pilotage admin).
+Route::post('/welcome-click', [\App\Http\Controllers\WelcomeClickController::class, 'store'])
+    ->middleware('throttle:60,1')
+    ->name('welcome.click');
+
 Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');
 Route::get('/stories/{story:slug}', [StoryController::class, 'show'])->name('stories.show');
 Route::post('/stories/{story}/complete', [StoryController::class, 'complete'])
@@ -302,6 +307,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('artisans',      ArtisanAdminController::class);
     Route::resource('categories',    CategoryAdminController::class);
     Route::resource('savoir-faires', SavoirFaireAdminController::class);
+    Route::patch('/savoir-faires/{savoirFaire}/featured', [SavoirFaireAdminController::class, 'toggleFeatured'])->name('savoir-faires.featured');
     Route::resource('experiences',   ExperienceAdminController::class)->except(['show']);
     Route::patch('/experiences/{experience}/toggle', [ExperienceAdminController::class, 'toggle'])->name('experiences.toggle');
     Route::get('/carte', [MapController::class, 'adminMap'])->name('map');
@@ -376,6 +382,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Glossaire culturel
     Route::resource('glossary', \App\Http\Controllers\Admin\GlossaryAdminController::class)->except(['show']);
     Route::patch('/glossary/{glossary}/toggle', [\App\Http\Controllers\Admin\GlossaryAdminController::class, 'toggleActive'])->name('glossary.toggle');
+
+    // Actualités de la welcome
+    Route::resource('news', \App\Http\Controllers\Admin\NewsAdminController::class)->except(['show']);
+    Route::patch('/news/{news}/toggle', [\App\Http\Controllers\Admin\NewsAdminController::class, 'toggleActive'])->name('news.toggle');
 
     // Pilotage & paramètres (commissions)
     Route::get('/pilotage', [\App\Http\Controllers\Admin\AnalyticsAdminController::class, 'index'])->name('analytics.index');
