@@ -45,4 +45,13 @@ return [
 
     // Adresse de contact affichée sur le site.
     'contact_email' => env('CONTACT_EMAIL', 'contact@dokun.bj'),
+
+    // Comptes sociaux officiels (vides = carte non affichée).
+    'social_links' => [
+        'facebook' => env('SOCIAL_FACEBOOK_URL', ''),
+        'instagram' => env('SOCIAL_INSTAGRAM_URL', ''),
+        'tiktok' => env('SOCIAL_TIKTOK_URL', ''),
+        'youtube' => env('SOCIAL_YOUTUBE_URL', ''),
+        'whatsapp' => env('SOCIAL_WHATSAPP_URL', ''),
+    ],
 ];
