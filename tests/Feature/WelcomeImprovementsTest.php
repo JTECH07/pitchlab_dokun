@@ -22,7 +22,8 @@ class WelcomeImprovementsTest extends TestCase
             ->assertSee('name="twitter:card"', false)
             ->assertSee('href="#contenu"', false)
             ->assertSee('prefers-reduced-motion', false)
-            ->assertSee('id="slider-toggle"', false);
+            ->assertDontSee('id="slider-toggle"', false)
+            ->assertDontSee('markerClusterGroup', false);
     }
 
     public function test_testimonials_section_hidden_without_published_reviews(): void
