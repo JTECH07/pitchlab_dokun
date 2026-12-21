@@ -4,6 +4,16 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <title>{{ __('app.home_title') }} — ƉƆKUN</title>
+ <meta name="csrf-token" content="{{ csrf_token() }}">
+ <meta name="description" content="{{ __('app.exp_meta_description') }}">
+ <meta property="og:type" content="website">
+ <meta property="og:title" content="{{ __('app.home_title') }} — ƉƆKUN">
+ <meta property="og:description" content="{{ __('app.exp_meta_description') }}">
+ <meta property="og:image" content="{{ url('images/dokun_bg.jpeg') }}">
+ <meta name="twitter:card" content="summary_large_image">
+ <meta name="twitter:title" content="{{ __('app.home_title') }} — ƉƆKUN">
+ <meta name="twitter:description" content="{{ __('app.exp_meta_description') }}">
+ <meta name="twitter:image" content="{{ url('images/dokun_bg.jpeg') }}">
  <link rel="preconnect" href="https://fonts.bunny.net">
  <link href="https://fonts.bunny.net/css?family=dm-serif-display:400|manrope:400,600,700,800&display=swap" rel="stylesheet"/>
  <script src="https://cdn.tailwindcss.com"></script>
@@ -55,6 +65,11 @@
  .marquee-left .marquee__track, .marquee-right .marquee__track{animation:marquee-scroll 42s linear infinite;}
  .marquee-right .marquee__track{animation-name:marquee-scroll-rtl;}
  .marquee:hover .marquee__track{animation-play-state:paused;}
+ @media (prefers-reduced-motion: reduce){
+ .marquee__track,.marquee-left .marquee__track,.marquee-right .marquee__track{animation:none !important;}
+ .slide.active img{animation:none !important;}
+ .kenburns{animation:none !important;}
+ }
  @keyframes marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
  @keyframes marquee-scroll-rtl{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 
@@ -151,7 +166,7 @@
 @include('partials.navbar', ['transparent' => true])
 
 <!-- HERO SLIDER -->
-<section id="hero" class="relative h-screen overflow-hidden bg-[#17201D]">
+<section id="hero" class="relative h-screen overflow-hidden bg-[#17201D]"><span id="contenu" tabindex="-1" class="sr-only"></span>
  <div id="slides-container" class="absolute inset-0">
  @php
  $slides = [
@@ -171,7 +186,7 @@
  <span class="inline-block py-1.5 px-4 rounded-full bg-[#C99424]/20 text-[#C99424] font-bold text-xs tracking-[0.2em] uppercase mb-6 border border-[#C99424]/30">{{ $slide['tag'] }}</span>
  <h1 class="serif text-5xl md:text-7xl mb-6 leading-tight" style="text-shadow:0 2px 28px rgba(23,32,29,.6)">{{ $slide['title'] }}</h1>
  <p class="text-white/90 text-lg md:text-xl max-w-2xl mx-auto mb-10 font-light leading-relaxed" style="text-shadow:0 1px 16px rgba(23,32,29,.7)">{{ $slide['sub'] }}</p>
- <a href="{{ $slide['cta_url'] }}" class="{{ $slide['cta_style']==='gold' ? 'bg-[#C99424] text-white hover:bg-yellow-600 shadow-xl shadow-[#C99424]/20' : ($slide['cta_style']==='green' ? 'bg-[#064E3B] text-white hover:bg-[#064E3B]/90' : 'bg-white/10 border border-white/20 text-white hover:bg-white/20') }} px-8 py-4 rounded-full font-semibold transition-all inline-block">
+ <a data-track="hero-{{ $i }}" href="{{ $slide['cta_url'] }}" class="{{ $slide['cta_style']==='gold' ? 'bg-[#C99424] text-white hover:bg-yellow-600 shadow-xl shadow-[#C99424]/20' : ($slide['cta_style']==='green' ? 'bg-[#064E3B] text-white hover:bg-[#064E3B]/90' : 'bg-white/10 border border-white/20 text-white hover:bg-white/20') }} px-8 py-4 rounded-full font-semibold transition-all inline-block">
  {{ $slide['cta_label'] }}
  </a>
  </div>
@@ -181,15 +196,16 @@
  </div>
  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex gap-3" id="dots">
  @foreach($slides as $i => $slide)
- <button onclick="goTo({{ $i }})" class="w-2.5 h-2.5 rounded-full transition-all duration-300 {{ $i===0?'bg-[#C99424]':'bg-white/30' }}"></button>
+ <button onclick="goTo({{ $i }})" aria-label="Slide {{ $i + 1 }}" class="w-2.5 h-2.5 rounded-full transition-all duration-300 {{ $i===0?'bg-[#C99424]':'bg-white/30' }}"></button>
  @endforeach
  </div>
+ <button type="button" id="slider-toggle" aria-pressed="false" aria-label="Pause" class="absolute bottom-8 right-6 z-10 w-10 h-10 rounded-full bg-white/10 border border-white/25 text-white text-xs font-bold backdrop-blur hover:bg-white/20 transition">❚❚</button>
 </section>
 
 <script>
  // Slider héros — autonome (la navbar partagée gère elle-même son menu/scroll)
  const slides=document.querySelectorAll('.slide'),dots=document.querySelectorAll('#dots button');
- let cur=0,timer;
+ let cur=0,timer,manualPaused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  function goTo(i){
  if(!slides.length) return;
  slides[cur].classList.remove('opacity-100','active');slides[cur].classList.add('opacity-0');
@@ -197,9 +213,20 @@
  cur=i;
  slides[cur].classList.remove('opacity-0');slides[cur].classList.add('opacity-100','active');
  dots[cur].classList.remove('bg-white/30');dots[cur].classList.add('bg-[#C99424]');
- clearInterval(timer);timer=setInterval(()=>goTo((cur+1)%slides.length),6000);
+ startAuto();
  }
- timer=setInterval(()=>goTo((cur+1)%slides.length),6000);
+ function startAuto(){ if(manualPaused) return; clearInterval(timer); timer=setInterval(()=>goTo((cur+1)%slides.length),6000); }
+ function stopAuto(){ clearInterval(timer); }
+ const toggleBtn=document.getElementById('slider-toggle');
+ function syncToggle(){ if(toggleBtn){ toggleBtn.textContent=manualPaused?'▶':'❚❚'; toggleBtn.setAttribute('aria-pressed', manualPaused?'true':'false'); } }
+ toggleBtn?.addEventListener('click',()=>{ manualPaused=!manualPaused; syncToggle(); manualPaused?stopAuto():startAuto(); });
+ const heroSection=document.getElementById('hero');
+ heroSection?.addEventListener('mouseenter',stopAuto);
+ heroSection?.addEventListener('mouseleave',startAuto);
+ heroSection?.addEventListener('focusin',stopAuto);
+ heroSection?.addEventListener('focusout',startAuto);
+ syncToggle();
+ startAuto();
 
 </script>
 
@@ -757,6 +784,7 @@
  </div>
 </section>
 
+@if($testimonials->isNotEmpty())
 <!-- TÉMOIGNAGES -->
 <section class="py-24 bg-white">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -766,7 +794,6 @@
  <p class="text-[#17201D]/60 text-lg max-w-2xl mx-auto">{{ __('app.welcome_testimonials_sub') }}</p>
  <div class="h-1 w-20 bg-[#C99424] mx-auto mt-5"></div>
  </div>
- @if($testimonials->isNotEmpty())
  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
  @foreach($testimonials as $review)
  @php
@@ -789,15 +816,11 @@
  </article>
  @endforeach
  </div>
- @else
- <div class="text-center bg-[#F8F6F0] rounded-2xl p-10 border border-gray-100 max-w-2xl mx-auto">
- <p class="text-[#17201D]/60">{{ __('app.welcome_testimonials_empty') }}</p>
- <a href="{{ route('artisans.index') }}" class="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-[#064E3B] text-white font-bold rounded-full hover:bg-[#064E3B]/90 transition">{{ __('app.welcome_testimonials_cta') }} →</a>
- </div>
- @endif
  </div>
 </section>
+@endif
 
+@if($news->isNotEmpty())
 <!-- ACTUALITÉS -->
 <section class="py-24 bg-[#F8F6F0] relative overflow-hidden">
  <div class="absolute inset-0 wax-pattern opacity-20"></div>
@@ -812,15 +835,17 @@
  </div>
  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
  @foreach($news as $item)
- <a href="{{ $item['url'] }}" class="group bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+ <a href="{{ $item->link }}" class="group bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
  <div class="h-48 overflow-hidden relative">
- <img src="{{ url($item['image']) }}" alt="{{ $item['title'] }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
- <span class="absolute top-4 left-4 bg-[#C99424] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">{{ $item['tag'] }}</span>
+ <img src="{{ $item->image_url }}" alt="{{ $item->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+ @if($item->tag)
+ <span class="absolute top-4 left-4 bg-[#C99424] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">{{ $item->tag }}</span>
+ @endif
  </div>
  <div class="p-6">
- <p class="text-[#17201D]/40 text-xs font-semibold uppercase tracking-wider mb-2">{{ $item['date'] }}</p>
- <h3 class="serif text-xl text-[#17201D] mb-3 group-hover:text-[#064E3B] transition-colors">{{ $item['title'] }}</h3>
- <p class="text-[#17201D]/60 text-sm leading-relaxed mb-4">{{ $item['excerpt'] }}</p>
+ <p class="text-[#17201D]/40 text-xs font-semibold uppercase tracking-wider mb-2">{{ $item->published_at?->translatedFormat('d F Y') }}</p>
+ <h3 class="serif text-xl text-[#17201D] mb-3 group-hover:text-[#064E3B] transition-colors">{{ $item->title }}</h3>
+ <p class="text-[#17201D]/60 text-sm leading-relaxed mb-4">{{ $item->excerpt }}</p>
  <span class="text-[#C99424] font-bold text-xs uppercase tracking-wider inline-flex items-center gap-1 group-hover:gap-3 transition-all">{{ __('app.welcome_news_read') }} →</span>
  </div>
  </a>
@@ -828,6 +853,7 @@
  </div>
  </div>
 </section>
+@endif
 
 <!-- REJOIGNEZ LA COMMUNAUTÉ : split éditorial — promesse à gauche, cartes réseaux à droite -->
 <section class="py-24 bg-[#064E3B] text-white relative overflow-hidden">
@@ -870,8 +896,8 @@
  <h2 class="serif text-4xl md:text-5xl text-white mb-6">{{ __('app.home_final_title') }}</h2>
  <p class="text-white/80 text-lg mb-10">{{ __('app.home_final_desc') }}</p>
  <div class="flex flex-col sm:flex-row justify-center gap-5">
- <a href="{{ route('carte') }}" class="px-8 py-4 bg-[#C99424] text-white font-bold rounded-full hover:bg-[#b3831f] shadow-xl transition-all text-lg">{{ __('app.home_final_map') }}</a>
- <a href="{{ route('artisans.index') }}" class="px-8 py-4 border-2 border-white text-white font-bold rounded-full hover:bg-white hover:text-[#064E3B] transition-all text-lg">{{ __('app.home_final_artisans') }}</a>
+ <a data-track="final-map" href="{{ route('carte') }}" class="px-8 py-4 bg-[#C99424] text-white font-bold rounded-full hover:bg-[#b3831f] shadow-xl transition-all text-lg">{{ __('app.home_final_map') }}</a>
+ <a data-track="final-artisans" href="{{ route('artisans.index') }}" class="px-8 py-4 border-2 border-white text-white font-bold rounded-full hover:bg-white hover:text-[#064E3B] transition-all text-lg">{{ __('app.home_final_artisans') }}</a>
  </div>
  </div>
 </section>
@@ -902,7 +928,14 @@
 
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
+(function () {
+ let mapInitialized = false;
+ function initHomeMap() {
+ if (mapInitialized) return;
+ mapInitialized = true;
  const homeMap = L.map('home-map', { zoomControl: true, scrollWheelZoom: false }).setView([6.4969, 2.6289], 13);
  L.control.zoom({ position: 'topleft' }).addTo(homeMap);
 
@@ -926,12 +959,47 @@
 
  const artisans = @json($mapArtisans ?? []);
 
- // Un marqueur = un artisan (les quartiers servent uniquement au cadrage)
+ // Un marqueur = un artisan (les quartiers servent uniquement au cadrage),
+ // regroupés en clusters quand ils se chevauchent.
+ const markersLayer = window.L.markerClusterGroup
+ ? L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50 })
+ : L.featureGroup();
  artisans.forEach(a => {
  if (!a.latitude || !a.longitude) return;
- L.marker([a.latitude, a.longitude], { icon: dropIcon }).addTo(homeMap)
+ L.marker([a.latitude, a.longitude], { icon: dropIcon }).addTo(markersLayer)
  .bindPopup(`<strong style="font-family:'Manrope'">${a.professional_name || (a.first_name + ' ' + a.last_name)}</strong><br><a href="/artisans/${a.id}" style="color:#2563EB;font-size:12px;">{{ __('app.map_view_profile') }}</a>`);
  });
+ markersLayer.addTo(homeMap);
+ }
+ const mapTarget = document.getElementById('home-map');
+ if (mapTarget && 'IntersectionObserver' in window) {
+ const mapObserver = new IntersectionObserver(entries => {
+ entries.forEach(entry => { if (entry.isIntersecting) { initHomeMap(); mapObserver.disconnect(); } });
+ }, { rootMargin: '400px' });
+ mapObserver.observe(mapTarget);
+ } else {
+ initHomeMap();
+ }
+})();
+</script>
+
+<script>
+ // Suivi first-party des CTA de la welcome (alimente le Pilotage admin).
+ (function () {
+ const token = document.querySelector('meta[name="csrf-token"]')?.content;
+ document.querySelectorAll('[data-track]').forEach(function (el) {
+ el.addEventListener('click', function () {
+ if (!token) return;
+ const body = new URLSearchParams({ target: el.dataset.track });
+ fetch('{{ url('/welcome-click') }}', {
+ method: 'POST',
+ headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+ body: body,
+ keepalive: true
+ }).catch(function () {});
+ });
+ });
+ })();
 </script>
 
 </body>
