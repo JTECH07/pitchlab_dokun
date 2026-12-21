@@ -105,6 +105,7 @@
 <script>
  (function(){if(window.Alpine)return;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js';s.defer=true;document.head.appendChild(s);})();
 </script>
+<a href="#contenu" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#064E3B] focus:text-white focus:font-bold focus:text-sm">Aller au contenu</a>
 <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 {{ $transparent ? 'nav-overlay' : 'nav-scrolled' }} border-b"
  x-data="{ mobileOpen:false }">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
