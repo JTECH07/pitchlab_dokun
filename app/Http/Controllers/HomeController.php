@@ -56,6 +56,26 @@ class HomeController extends Controller
             ['name' => 'ONG & fondations', 'initials' => 'OF', 'logo' => null, 'url' => route('contact'), 'desc' => 'Soutien aux artisans et aux communautés'],
         ];
 
+        // Réseaux sociaux : seules les URLs configurées (SOCIAL_*_URL) s'affichent,
+        // plus une carte contact permanente vers le formulaire.
+        $socialConfig = (array) config('dokun.social_links', []);
+        $socials = collect(['facebook', 'instagram', 'tiktok', 'youtube', 'whatsapp'])
+            ->filter(fn ($key) => !empty($socialConfig[$key] ?? null))
+            ->map(fn ($key) => [
+                'key' => $key,
+                'icon' => $key,
+                'url' => $socialConfig[$key],
+                'external' => true,
+            ])
+            ->values()
+            ->all();
+        $socials[] = [
+            'key' => 'contact',
+            'icon' => 'message',
+            'url' => route('contact'),
+            'external' => false,
+        ];
+
         // Actualités éditoriales statiques : modifiables directement ici.
         $news = [
             [
@@ -96,6 +116,7 @@ class HomeController extends Controller
             'featuredSavoirFaires',
             'testimonials',
             'partners',
+            'socials',
             'news'
         ));
     }
