@@ -35,8 +35,11 @@ class HomeController extends Controller
 
         $visitorCount = User::count();
 
-        // Savoir-faire mis en avant dans le carrousel.
-        $featuredSavoirFaires = SavoirFaire::with('category')->take(5)->get();
+        // Savoir-faire mis en avant (flag admin), repli sur les premiers si aucun.
+        $featuredSavoirFaires = SavoirFaire::with('category')->where('is_featured', true)->take(5)->get();
+        if ($featuredSavoirFaires->isEmpty()) {
+            $featuredSavoirFaires = SavoirFaire::with('category')->take(5)->get();
+        }
 
         // Témoignages publiés (les plus récents).
         $testimonials = Review::with('user', 'artisan')
@@ -76,33 +79,12 @@ class HomeController extends Controller
             'external' => false,
         ];
 
-        // Actualités éditoriales statiques : modifiables directement ici.
-        $news = [
-            [
-                'title' => 'ƉƆKUN Moments : partagez vos souvenirs d\'atelier',
-                'excerpt' => 'Une photo, une vidéo, un récit : conservez et partagez les moments vécus aux côtés des artisans.',
-                'image' => 'images/poterie_en_action.png',
-                'url' => route('moments.index'),
-                'date' => 'Décembre 2026',
-                'tag' => 'Communauté',
-            ],
-            [
-                'title' => 'Les voix du patrimoine s\'archivent',
-                'excerpt' => 'ƉƆKUN Voice collecte les récits des maîtres artisans en fon et en gun pour les transmettre aux nouvelles générations.',
-                'image' => 'images/tisserand.jpg',
-                'url' => route('artisans.index'),
-                'date' => 'Novembre 2026',
-                'tag' => 'Patrimoine',
-            ],
-            [
-                'title' => 'Porto-Novo, capitale du patrimoine vivant',
-                'excerpt' => 'Parcourez la carte interactive et rencontrez les artisans de Catchi, Djradjè, Haussoumi et bien d\'autres quartiers.',
-                'image' => 'images/drum.jpg',
-                'url' => route('carte'),
-                'date' => 'Octobre 2026',
-                'tag' => 'Territoire',
-            ],
-        ];
+        // Actualités éditoriales administrables (table news_posts).
+        $news = \App\Models\NewsPost::active()
+            ->orderByDesc('published_at')
+            ->orderBy('sort_order')
+            ->take(3)
+            ->get();
 
         return view('welcome', compact(
             'categories',
