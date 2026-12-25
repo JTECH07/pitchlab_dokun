@@ -891,6 +891,7 @@
 
 <!-- FOOTER -->
 @include('partials.footer')
+@include('partials.assistant-fab')
 
 <!-- CARROUSELS & VIDÉO MULTILINGUE -->
 <script>

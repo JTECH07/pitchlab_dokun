@@ -62,6 +62,7 @@
  {{ $slot }}
  </main>
  @include('partials.footer')
+ @include('partials.assistant-fab')
  </div>
  </body>
 </html>

@@ -132,7 +132,7 @@
  </a>
 
  {{-- Desktop --}}
- <div class="hidden lg:flex items-center gap-1">
+ <div class="hidden lg:flex items-center gap-2 xl:gap-3">
 
  {{-- Explorer --}}
  <div class="relative" x-data="{open:false}" @mouseenter="open=true" @mouseleave="open=false" @keydown.escape.window="open=false">
@@ -167,7 +167,6 @@
 
  <a href="{{ route('marketplace.index') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $isMarketplace?'is-active':'' }}">Marché</a>
  <a href="{{ route('events.index') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $isEvents?'is-active':'' }}">Événements</a>
- <a href="{{ route('assistant.index') }}" class="nav-link px-4 py-2.5 rounded-lg {{ $isAssistant?'is-active':'' }}">Assistant IA</a>
 
  {{-- Apprendre --}}
  <div class="relative" x-data="{open:false}" @mouseenter="open=true" @mouseleave="open=false" @keydown.escape.window="open=false">
@@ -339,10 +338,6 @@
  <a href="{{ route('events.index') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ $active==='events'?'bg-dokun-ivory text-dokun-gold':'' }}">
  <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
  Événements
- </a>
- <a href="{{ route('assistant.index') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ $active==='assistant'?'bg-dokun-ivory text-dokun-gold':'' }}">
- <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 3a6 6 0 00-6 6v4.5A2.25 2.25 0 006 15.75h.75V3h3zM14.25 3v12.75H15a2.25 2.25 0 002.25-2.25V9a6 6 0 00-3-6z"/></svg>
- Assistant IA
  </a>
  <p class="col-span-2 text-[11px] font-bold uppercase tracking-wider text-dokun-charcoal/40 px-1 pt-3">{{ __('app.nav_learn') }}</p>
  <a href="{{ route('learn.index') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ $active==='learn'?'bg-dokun-ivory text-dokun-gold':'' }}">

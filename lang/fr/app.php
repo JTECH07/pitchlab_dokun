@@ -772,6 +772,7 @@ return array (
  'stories_preview' => 'Aperçu — cette histoire n\'est pas encore publiée et n\'est visible que par les administrateurs.',
  'stories_back' => 'Toutes les histoires',
 
+ 'nav_assistant' => 'Assistant ƉƆKUN',
  'nav_routes' => 'Parcours',
  'routes_badge' => 'Itinéraires guidés',
  'routes_title' => 'Parcours culturels',

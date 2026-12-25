@@ -772,6 +772,7 @@ return array (
  'stories_preview' => 'Preview — this story is not published yet and is only visible to administrators.',
  'stories_back' => 'All stories',
 
+ 'nav_assistant' => 'ƉƆKUN Assistant',
  'nav_routes' => 'Routes',
  'routes_badge' => 'Guided itineraries',
  'routes_title' => 'Cultural routes',
