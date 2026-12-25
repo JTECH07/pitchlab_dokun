@@ -692,6 +692,15 @@ class DatabaseSeeder extends Seeder
             }
         }
 
+        // ─── Parcours culturels (itinéraires guidés) ───────────────
+        if (config('dokun.seed_demo_data', true)) {
+            try {
+                $this->call(CulturalRouteSeeder::class);
+            } catch (\Throwable $e) {
+                $this->command->warn('CulturalRouteSeeder skipped: ' . $e->getMessage());
+            }
+        }
+
         // ─── Données de test complètes (touristes, réservations, moments, etc.) ──
         if (config('dokun.seed_demo_data', true)) {
             try {
