@@ -493,6 +493,10 @@ class DokunAssistantService
             ])
             ->all();
 
+        // RAG sémantique : sources proches par le sens (FR/Fon/Gun/EN),
+        // en complément des mots-clés — jamais bloquant si indisponible.
+        $semanticSources = app(SemanticSearchService::class)->search($query, 5);
+
         return [
             'query' => $query,
             'artisans' => $artisans,
@@ -502,6 +506,13 @@ class DokunAssistantService
                 ->take(8)
                 ->values()
                 ->all(),
+            'semantic_sources' => collect($semanticSources)->map(fn ($source) => [
+                'type' => $source['source_type'],
+                'id' => $source['source_id'],
+                'title' => $source['title'],
+                'excerpt' => Str::limit($source['content'], 240),
+                'score' => round($source['score'], 3),
+            ])->all(),
         ];
     }
 

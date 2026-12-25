@@ -15,12 +15,22 @@ class ArtisanPublicController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('first_name', 'ilike', "%{$search}%")
-                  ->orWhere('last_name', 'ilike', "%{$search}%")
-                  ->orWhere('professional_name', 'ilike', "%{$search}%")
-                  ->orWhere('description', 'ilike', "%{$search}%");
+            // "ilike" n'existe que sur PostgreSQL ; "like" est insensible à la casse sur SQLite.
+            $operator = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $keywordQuery = (clone $query)->where(function($q) use ($search, $operator) {
+                $q->where('first_name', $operator, "%{$search}%")
+                  ->orWhere('last_name', $operator, "%{$search}%")
+                  ->orWhere('professional_name', $operator, "%{$search}%")
+                  ->orWhere('description', $operator, "%{$search}%");
             });
+
+            if ($keywordQuery->exists()) {
+                $query->whereIn('id', $keywordQuery->select('id'));
+            } else {
+                // Repli sémantique (RAG) : aucun mot-clé ne matche, on cherche par le sens.
+                $semanticIds = app(\App\Services\SemanticSearchService::class)->searchArtisanIds($search);
+                $query->whereIn('id', $semanticIds);
+            }
         }
 
         if ($request->filled('savoir_faire')) {
