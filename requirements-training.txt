@@ -1,0 +1,10 @@
+# Dépendances des scripts d'entraînement (GPU) — à installer sur la machine d'entraînement :
+#   pip install -r requirements-training.txt
+torch
+transformers>=4.44
+datasets
+accelerate
+peft
+bitsandbytes
+jiwer
+soundfile
