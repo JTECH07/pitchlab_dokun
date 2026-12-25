@@ -44,10 +44,9 @@
                                     <p class="text-sm text-dokun-charcoal/45 mt-0.5">[{{ $term->pronunciation }}]</p>
                                 @endif
                             </div>
-                            <button type="button" class="speak-term flex-shrink-0 w-10 h-10 rounded-full bg-dokun-green/5 hover:bg-dokun-green/15 flex items-center justify-center transition"
-                                data-term="{{ $term->local_term }}" title="{{ __('app.glossary_listen') }}" aria-label="{{ __('app.glossary_listen') }}">
-                                <x-icon name="volume" class="w-5 h-5 text-dokun-green" />
-                            </button>
+{{-- Pas de bouton audio : la synthèse vocale navigateur prononce le fon
+                                 avec une voix française (tons faux). L'audio réel viendra
+                                 du modèle vocal DOKUN (voir docs/corpus-v1.md). --}}
                         </div>
 
                         <div class="flex flex-wrap gap-1.5 mt-3">
@@ -73,17 +72,4 @@
         @endif
     </div>
 </div>
-
-<script>
-document.querySelectorAll('.speak-term').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        if (!('speechSynthesis' in window)) return;
-        speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(btn.dataset.term);
-        u.lang = 'fr-FR';
-        u.rate = 0.8;
-        speechSynthesis.speak(u);
-    });
-});
-</script>
 </x-app-layout>
