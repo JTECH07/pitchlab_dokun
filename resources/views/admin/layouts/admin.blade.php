@@ -91,6 +91,10 @@
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
  <span class="truncate">Histoires</span>
  </a>
+ <a href="{{ route('admin.cultural-routes.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-colors font-semibold {{ request()->routeIs('admin.cultural-routes.*') ? 'bg-dokun-gold/20 text-dokun-gold' : '' }}">
+ <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+ <span class="truncate">Parcours culturels</span>
+ </a>
  <a href="{{ route('admin.glossary.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-colors font-semibold {{ request()->routeIs('admin.glossary.*') ? 'bg-dokun-gold/20 text-dokun-gold' : '' }}">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M3 5a2 2 0 012-2h13v16H5a2 2 0 01-2-2V5zm0 0v14a2 2 0 002 2h13"/></svg>
  <span class="truncate">Glossaire</span>

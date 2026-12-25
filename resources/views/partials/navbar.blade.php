@@ -4,8 +4,8 @@
  $active = $active ?? '';
  $transparent = $transparent ?? false;
  // État actif déduit de l'URL réelle (les pages n'ont pas à passer $active).
- $isExplore = in_array($active, ['savoir-faire', 'artisans', 'carte', 'experiences'], true)
-     || request()->is('savoir-faire', 'savoir-faire/*', 'artisans', 'artisans/*', 'carte', 'experiences');
+ $isExplore = in_array($active, ['savoir-faire', 'artisans', 'carte', 'experiences', 'cultural-routes'], true)
+     || request()->is('savoir-faire', 'savoir-faire/*', 'artisans', 'artisans/*', 'carte', 'experiences', 'parcours', 'parcours/*');
  $isLearn = in_array($active, ['learn', 'play', 'moments', 'stories', 'glossary'], true)
      || request()->is('learn', 'learn/*', 'jouer', 'moments', 'moments/*', 'stories', 'stories/*', 'glossaire');
  $isMarketplace = $active === 'marketplace' || request()->is('marche', 'marche/*');
@@ -157,6 +157,10 @@
  <a href="{{ route('experiences.index') }}" class="flex items-center gap-3 px-4 py-3 text-[15px] text-dokun-charcoal hover:bg-dokun-ivory font-semibold transition">
  <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
  {{ __('app.nav_experiences') }}
+ </a>
+ <a href="{{ route('cultural-routes.index') }}" class="flex items-center gap-3 px-4 py-3 text-[15px] text-dokun-charcoal hover:bg-dokun-ivory font-semibold transition">
+ <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+ {{ __('app.nav_routes') }}
  </a>
  </div>
  </div>
@@ -322,6 +326,10 @@
  <a href="{{ route('experiences.index') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ $active==='experiences'?'bg-dokun-ivory text-dokun-gold':'' }}">
  <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
  {{ __('app.nav_experiences') }}
+ </a>
+ <a href="{{ route('cultural-routes.index') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ request()->is('parcours', 'parcours/*') ? 'bg-dokun-ivory text-dokun-gold' : '' }}">
+ <svg class="w-5 h-5 text-dokun-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+ {{ __('app.nav_routes') }}
  </a>
  <p class="col-span-2 text-[11px] font-bold uppercase tracking-wider text-dokun-charcoal/40 px-1 pt-3">Services</p>
  <a href="{{ route('marketplace.index') }}" class="flex items-center gap-2.5 py-3 px-3 rounded-xl hover:bg-dokun-ivory font-semibold text-sm {{ $active==='marketplace'?'bg-dokun-ivory text-dokun-gold':'' }}">

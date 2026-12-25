@@ -13,7 +13,9 @@ use App\Http\Controllers\Admin\OrderAdminController;
 use App\Http\Controllers\Admin\PayoutAdminController;
 use App\Http\Controllers\Admin\EventAdminController;
 use App\Http\Controllers\Admin\StoryAdminController;
+use App\Http\Controllers\Admin\CulturalRouteAdminController;
 use App\Http\Controllers\AssistantController;
+use App\Http\Controllers\CulturalRouteController;
 use App\Http\Controllers\ArtisanProductController;
 use App\Http\Controllers\ArtisanPublicController;
 use App\Http\Controllers\ArtisanSpaceController;
@@ -116,6 +118,10 @@ Route::post('/stories/{story}/complete', [StoryController::class, 'complete'])
     ->middleware('auth')
     ->name('stories.complete');
 Route::get('/carte',               [MapController::class, 'index'])->name('carte');
+
+// ─── Parcours culturels (itinéraires guidés) ─────────────────────
+Route::get('/parcours', [CulturalRouteController::class, 'index'])->name('cultural-routes.index');
+Route::get('/parcours/{culturalRoute:slug}', [CulturalRouteController::class, 'show'])->name('cultural-routes.show');
 
 // ─── ƉƆKUN Learn ─────────────────────────────────────────────
 // ─── ƉƆKUN Learn ─────────────────────────────────────────────
@@ -378,6 +384,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/stories/{story}', [StoryAdminController::class, 'update'])->name('stories.update');
     Route::patch('/stories/{story}/publish', [StoryAdminController::class, 'togglePublished'])->name('stories.publish');
     Route::delete('/stories/{story}', [StoryAdminController::class, 'destroy'])->name('stories.destroy');
+
+    // Parcours culturels — itinéraires guidés
+    Route::get('/cultural-routes', [CulturalRouteAdminController::class, 'index'])->name('cultural-routes.index');
+    Route::get('/cultural-routes/create', [CulturalRouteAdminController::class, 'create'])->name('cultural-routes.create');
+    Route::post('/cultural-routes', [CulturalRouteAdminController::class, 'store'])->name('cultural-routes.store');
+    Route::get('/cultural-routes/{culturalRoute}/edit', [CulturalRouteAdminController::class, 'edit'])->name('cultural-routes.edit');
+    Route::put('/cultural-routes/{culturalRoute}', [CulturalRouteAdminController::class, 'update'])->name('cultural-routes.update');
+    Route::patch('/cultural-routes/{culturalRoute}/publish', [CulturalRouteAdminController::class, 'togglePublished'])->name('cultural-routes.publish');
+    Route::delete('/cultural-routes/{culturalRoute}', [CulturalRouteAdminController::class, 'destroy'])->name('cultural-routes.destroy');
 
     // Glossaire culturel
     Route::resource('glossary', \App\Http\Controllers\Admin\GlossaryAdminController::class)->except(['show']);
