@@ -5,6 +5,29 @@ machine de développement** (pas de `nvidia-smi`, 7,6 Go de RAM). Les entraînem
 donc sur un GPU cloud ponctuel (compte de l'équipe à créer : RunPod, Vast.ai, Hugging Face
 Spaces GPU, etc. — GPU visé : ≥16 Go VRAM pour Whisper-small en bf16, 24 Go pour le LLM 7B en QLoRA).
 
+## 0. RunPod — lancement en 6 étapes (voie retenue le 25/12/2026)
+
+1. Créer un compte RunPod et ajouter des crédits (budget indicatif à prévoir :
+   ~10–20 USD pour les smoke tests + les deux entraînements complets).
+2. Créer un pod : GPU **≥ 16 Go VRAM** (L4/A10/A5000 ; 24 Go pour le LLM en QLoRA),
+   **volume ≥ 80 Go** (audio JML transcrit ~24 Go + modèles), template **PyTorch**.
+3. Sur le pod, cloner ce dépôt sur le volume, puis lancer le bootstrap (idempotent) :
+
+   ```bash
+   bash scripts/runpod_setup.sh        # deps + audio JML (12 tar transcrits, ~24 Go)
+   bash scripts/runpod_smoke.sh        # validation bout-en-bout (ASR 500 clips, LLM 2 000 ex.)
+   ```
+
+4. Runs complets (commandes des sections 2–3 ci-dessous).
+5. Récupérer les modèles depuis le pod avant de le détruire :
+   `storage/app/corpus/models/whisper-fon-v1/` et `dokun-llm-v1/`
+   (rsync/scp vers la machine de dev, ou upload Hugging Face privé).
+6. Arrêter/détruire le pod dès la récupération faite (facturation à l'heure).
+
+Ordres de grandeur (estimations à confirmer au smoke test) : Whisper-small sur 127k clips
+≈ 6–12 h ; LoRA 7B sur 23k exemples ≈ 1–2 h. Tout résultat intermédiaire est sauvegardé
+par epoch dans les dossiers `models/…`.
+
 ## 1. Préparer les données sur la machine GPU
 
 ```bash
