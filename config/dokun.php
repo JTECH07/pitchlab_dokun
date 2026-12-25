@@ -29,6 +29,19 @@ return [
     // Frais de service minimum sur une réservation (XOF).
     'min_service_fee' => (int) env('DOKUN_MIN_SERVICE_FEE', 500),
 
+    // Recherche sémantique (RAG) : provider d'embeddings intercambiable.
+    // "gemini" (défaut, clé GEMINI_API_KEY existante) ou "local" (endpoint
+    // compatible OpenAI, ex. multilingual-e5 servi en interne — souveraineté).
+    'ai_search' => [
+        'enabled' => (bool) env('DOKUN_AI_SEARCH_ENABLED', true),
+        'provider' => env('DOKUN_EMBEDDING_PROVIDER', 'gemini'),
+        'gemini_embedding_model' => env('GEMINI_EMBEDDING_MODEL', 'gemini-embedding-001'),
+        'local_embedding_url' => env('DOKUN_LOCAL_EMBEDDING_URL', ''),
+        'local_embedding_model' => env('DOKUN_LOCAL_EMBEDDING_MODEL', 'multilingual-e5-base'),
+        'local_embedding_api_key' => env('DOKUN_LOCAL_EMBEDDING_API_KEY', ''),
+        'min_score' => (float) env('DOKUN_EMBEDDING_MIN_SCORE', 0.35),
+    ],
+
     // Disque de stockage des médias téléversés : "public" (local) ou "s3"
     // (Amazon S3, Cloudflare R2, Backblaze B2, ...).
     'media_disk' => env('MEDIA_DISK', 'public'),
